@@ -1,0 +1,4 @@
+/* Landing page (lpautonhealth) - estilos mínimos */
+html:has(.landing-lp-root) {
+  scroll-behavior: smooth;
+}

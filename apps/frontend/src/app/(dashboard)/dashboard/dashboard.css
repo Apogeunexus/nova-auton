@@ -1,0 +1,1974 @@
+/* Dashboard EXATO da imagem */
+.dashboard-exact {
+  background: var(--dashboard-bg, #EBF3F6);
+  height: auto !important;
+  margin: -2rem;
+  padding: 2rem;
+  position: relative;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: visible !important;
+}
+
+/* Light Mode - Cards brancos com texto preto */
+.dashboard-exact {
+  --dashboard-bg: #EBF3F6;
+  --dashboard-title-color: #1a1a1a;
+  --card-bg: #ffffff;
+  --card-text: #1a1a1a;
+  --card-border: rgba(0, 0, 0, 0.1);
+  --section-border: rgba(0, 0, 0, 0.15);
+  --table-row-bg: #f8f9fa;
+  --table-text: #1a1a1a;
+  --table-header: #666666;
+  --select-bg: #ffffff;
+  --select-text: #1a1a1a;
+  --legend-color: #666666;
+  --label-color: #666666;
+  --divider-color: rgba(0,0,0,0.1);
+  --progress-bg: #e5e7eb;
+  --pie-center: #ffffff;
+  --kpi-bg: transparent;
+  --kpi-text: #111111;
+  --kpi-number: #111111;
+  --chart-bg: #ffffff;
+  --chart-text: #1a1a1a;
+  --calendar-bg: #ffffff;
+  --calendar-text: #1a1a1a;
+  --calendar-border: #e5e7eb;
+  --status-bg: #ffffff;
+  --status-text: #1a1a1a;
+}
+
+/* Dark Mode - Tema escuro com identidade visual azul */
+.dark .dashboard-exact {
+  --dashboard-bg: #0A0A0A;
+  --dashboard-title-color: #FFFFFF;
+  --card-bg: #1A1A1A;
+  --card-text: #FFFFFF;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --section-border: rgba(255, 255, 255, 0.15);
+  --table-row-bg: #252525;
+  --table-text: #FFFFFF;
+  --table-header: #CCCCCC;
+  --select-bg: #252525;
+  --select-text: #FFFFFF;
+  --legend-color: #999999;
+  --label-color: #CCCCCC;
+  --divider-color: rgba(255, 255, 255, 0.1);
+  --progress-bg: #2A2A2A;
+  --pie-center: #1A1A1A;
+  --kpi-bg: transparent;
+  --kpi-text: #FFFFFF;
+  --kpi-number: #FFFFFF;
+  --chart-bg: #1A1A1A;
+  --chart-text: #FFFFFF;
+  --calendar-bg: #1A1A1A;
+  --calendar-text: #FFFFFF;
+  --calendar-border: #333333;
+  --status-bg: #1A1A1A;
+  --status-text: #FFFFFF;
+}
+
+/* Layout limpo sem duplicações */
+
+/* Reset para evitar conflitos */
+.dashboard-exact * {
+  box-sizing: border-box;
+}
+
+/* Manter margem para respeitar o sidebar */
+
+/* Saudação do dashboard */
+.dashboard-greeting-section {
+  margin-bottom: 24px !important; /* Espaçamento abaixo da saudação */
+  margin-top: 0 !important;
+  width: 100% !important; /* Ocupa toda largura */
+}
+
+.dashboard-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--dashboard-title-color, #1a1a1a) !important;
+  margin: 0;
+  line-height: 1.2;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  text-align: left; /* Alinha à esquerda */
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+/* Grid Container - 12 colunas */
+.dashboard-grid-container {
+  display: grid !important;
+  grid-template-columns: repeat(12, 1fr) !important;
+  gap: 24px !important; /* gap-6 equivalente (1.5rem = 24px) */
+  width: 100% !important;
+}
+
+/* Classes para col-span - Desktop (lg+) */
+.dashboard-col-span-3 {
+  grid-column: span 12 / span 12 !important; /* Mobile: full width */
+}
+
+.dashboard-col-span-4 {
+  grid-column: span 12 / span 12 !important; /* Mobile: full width */
+}
+
+.dashboard-col-span-5 {
+  grid-column: span 12 / span 12 !important; /* Mobile: full width */
+}
+
+.dashboard-col-span-6 {
+  grid-column: span 12 / span 12 !important; /* Mobile: full width */
+}
+
+.dashboard-col-span-7 {
+  grid-column: span 12 / span 12 !important; /* Mobile: full width */
+}
+
+.dashboard-col-span-2 {
+  grid-column: span 12 / span 12 !important; /* Mobile: full width */
+}
+
+/* Desktop (xl+) - 1280px+ - Aumentado para evitar corte do calendário */
+@media (min-width: 1280px) {
+  .dashboard-col-span-3 {
+    grid-column: span 3 / span 3 !important;
+  }
+
+  .dashboard-col-span-4 {
+    grid-column: span 4 / span 4 !important;
+  }
+
+  .dashboard-col-span-5 {
+    grid-column: span 5 / span 5 !important;
+  }
+
+  .dashboard-col-span-6 {
+    grid-column: span 6 / span 6 !important;
+  }
+
+  .dashboard-col-span-7 {
+    grid-column: span 7 / span 7 !important;
+  }
+
+  .dashboard-col-span-2 {
+    grid-column: span 2 / span 2 !important;
+  }
+}
+
+/* Altura consistente para Row 2 */
+.dashboard-row-2-height {
+  min-height: 340px !important;
+}
+
+/* Row span para ocupar 2 linhas */
+.dashboard-row-span-2 {
+  grid-row: span 2 / span 2 !important;
+}
+
+/* KPI Cards - Mantém estilos existentes */
+
+.kpi {
+  position: relative;
+  padding: 24px;
+  border-radius: 3px; /* Border radius menor conforme Figma */
+  box-shadow: none !important; /* Removido sombra dos cards KPI */
+  color: var(--kpi-text, #323232);
+  background: transparent !important; /* Background transparente para que a imagem SVG seja visível */
+  z-index: 1;
+  overflow: visible;
+  height: 140px !important; /* Altura reduzida para a imagem aparecer */
+  min-height: 140px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start !important; /* Alinha informações à esquerda */
+  text-align: left !important; /* Texto alinhado à esquerda */
+  justify-content: center !important; /* Centraliza verticalmente o conteúdo */
+}
+
+.dark .kpi {
+  color: var(--kpi-text, #FFFFFF) !important;
+}
+
+/* Cards com imagens SVG */
+.kpi--cyan { 
+  background-color: transparent !important;
+  background-image: url('/card01-home.svg') !important;
+  background-size: cover !important; /* Cobre todo o card */
+  background-position: center right !important; /* Posiciona à direita */
+  background-repeat: no-repeat !important;
+  z-index: 1;
+}
+
+.kpi--amber { 
+  background-color: transparent !important;
+  background-image: url('/card02-home.svg') !important;
+  background-size: cover !important; /* Cobre todo o card */
+  background-position: center right !important; /* Posiciona à direita */
+  background-repeat: no-repeat !important;
+  z-index: 1;
+}
+
+.kpi--lilac { 
+  background-color: transparent !important;
+  background-image: url('/card03-home.svg') !important;
+  background-size: cover !important; /* Cobre todo o card */
+  background-position: center right !important; /* Posiciona à direita */
+  background-repeat: no-repeat !important;
+  z-index: 1;
+}
+
+.kpi--status {
+  background-color: #ffffff;
+  background-image: none;
+  z-index: 1;
+}
+
+.dark .kpi--status {
+  background-color: var(--card-bg, #1A1A1A);
+}
+
+/* Se não tiver imagem, usar fundo branco */
+.kpi:not([style*="background-image"]):not(.kpi--cyan):not(.kpi--amber):not(.kpi--lilac) {
+  background-color: #ffffff;
+}
+
+.dark .kpi:not([style*="background-image"]):not(.kpi--cyan):not(.kpi--amber):not(.kpi--lilac) {
+  background-color: var(--card-bg, #1A1A1A);
+}
+
+/* Garantir que cards com SVG não tenham background */
+.kpi--cyan,
+.kpi--amber,
+.kpi--lilac {
+  background-color: transparent !important;
+}
+
+/* Dark mode - KPI cards com background transparente e texto claro usando imagens black */
+.dark .kpi--cyan {
+  background-color: transparent !important;
+  background-image: url('/card01-black.svg') !important;
+  color: var(--kpi-text, #FFFFFF) !important;
+}
+
+.dark .kpi--amber {
+  background-color: transparent !important;
+  background-image: url('/card02-black.svg') !important;
+  color: var(--kpi-text, #FFFFFF) !important;
+}
+
+.dark .kpi--lilac {
+  background-color: transparent !important;
+  background-image: url('/card03-black.svg') !important;
+  color: var(--kpi-text, #FFFFFF) !important;
+}
+
+/* As imagens já contêm o efeito "dentes" */
+
+.kpi .title {
+  font-size: 14px !important; /* Reduzido de 16px para 14px */
+  font-weight: 600;
+  margin-bottom: 4px !important; /* Reduzido de 8px para 4px para subir o conteúdo */
+  color: var(--kpi-text, #323232) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  line-height: 1.5;
+}
+
+.kpi .value {
+  font-size: 22px !important;
+  font-weight: 700;
+  color: var(--kpi-number, #323232) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  line-height: 1.2;
+  margin-top: 0 !important; /* Remove margin-top para centralizar verticalmente */
+}
+
+.kpi .variation {
+  font-size: 14px;
+  font-weight: 600;
+  color: #10B981; /* Verde para variação positiva */
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.kpi .subtitle {
+  font-size: 10px !important;
+  color: #6B7280;
+  margin-top: 8px;
+  line-height: 1.4;
+}
+
+.dark .kpi .subtitle {
+  color: var(--text-secondary, #CCCCCC);
+}
+
+
+/* Cards Brancos com sombra sutil - Design limpo */
+.card-dark {
+  background: var(--card-bg, #ffffff);
+  border: none;
+  border-radius: 3px; /* Border radius menor conforme Figma */
+  padding: 20px;
+  color: var(--card-text, #323232);
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25); /* Sombra conforme Figma */
+  transition: box-shadow 0.2s ease;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.card-dark:hover {
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Dark Mode - Cards escuros */
+.dark .card-dark {
+  background: var(--card-bg, #1A1A1A);
+  color: var(--card-text, #FFFFFF);
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.5);
+}
+
+.dark .card-dark:hover {
+  box-shadow: 0 6px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Status Card - Garantir que conteúdo não ultrapasse */
+.card-dark.status-card {
+  overflow: hidden !important;
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+.card-dark.status-card * {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Card específico do gráfico com padding reduzido */
+.chart-card {
+  padding: 12px; /* Padding reduzido de 18px para 12px */
+}
+
+/* Card do gráfico semanal - Aumentado */
+.weekly-chart {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+  min-height: 350px; /* Aumentado de 250px para 350px */
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Ocupa toda altura disponível */
+}
+
+.weekly-chart .card-title {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1B4266;
+  flex-shrink: 0;
+}
+
+.dark .weekly-chart .card-title {
+  color: #2d6293;
+}
+
+/* Container do gráfico semanal SVG */
+.weekly-bar-chart-container {
+  width: 100%;
+  height: 280px;
+  padding: 10px 20px 20px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.weekly-bar-chart-container svg {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+/* Card de Consultas com espaçamento menor - Estendido até o final */
+.consultations-table.card-dark {
+  padding: 20px !important; /* Padding para espaçamento interno */
+  display: flex !important;
+  flex-direction: column !important;
+  height: auto !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25) !important;
+}
+
+.dark .consultations-table.card-dark {
+  background: var(--card-bg, #1A1A1A) !important;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.5) !important;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+/* Header do card de Consultas - Design do Figma */
+.consultations-header {
+  display: grid;
+  grid-template-columns: 100px 180px 2px 90px 2px 80px 2px 80px 2px 1fr;
+  align-items: center;
+  height: 44px;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  padding: 0;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.dark .consultations-header {
+  background: var(--card-bg, #1A1A1A);
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.5);
+}
+
+.consultations-header-active {
+  background: #1B4266;
+  color: #ffffff;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 3px 0 0 3px;
+  padding: 0 12px;
+  text-align: center;
+}
+
+.dark .consultations-header-active {
+  background: #2d6293;
+  color: #FFFFFF;
+}
+
+.consultations-header-item {
+  color: #000000;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  padding: 0 8px;
+}
+
+.dark .consultations-header-item {
+  color: var(--table-header, #CCCCCC) !important;
+}
+
+.consultations-header-item.consultations-header-patient {
+  text-align: left;
+  padding-left: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.consultations-header-divider {
+  width: 2px;
+  height: 34px;
+  background: #F2F2F2;
+  border-radius: 66px;
+}
+
+.dark .consultations-header-divider {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Lista de consultas */
+.consultations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  overflow: visible !important;
+}
+
+/* Linha de consulta - Design do Figma */
+.consultation-row {
+  display: grid;
+  grid-template-columns: 280px 2px 90px 2px 80px 2px 80px 2px 1fr;
+  align-items: center;
+  min-height: 80px;
+  background: #ffffff;
+  border-radius: 3px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.05);
+  padding: 0;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.consultation-row:hover {
+  background-color: rgba(0, 0, 0, 0.03);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dark .consultation-row {
+  background: var(--table-row-bg, #252525);
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.2);
+}
+
+.dark .consultation-row:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+
+.consultation-patient-col {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.consultation-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #D9D9D9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: #323232;
+  flex-shrink: 0;
+}
+
+.dark .consultation-avatar {
+  background: #333333;
+  color: #FFFFFF;
+}
+
+.consultation-patient-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.consultation-medico-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323232;
+  line-height: 1.2;
+}
+
+.dark .consultation-medico-name {
+  color: var(--table-text, #FFFFFF);
+}
+
+.consultation-type {
+  font-size: 12px;
+  font-weight: 400;
+  color: #1e3a5f !important; /* azul escuro no modo light */
+  line-height: 1.2;
+}
+
+.dark .consultation-type {
+  color: #ffffff !important;
+}
+
+.consultation-id-col,
+.consultation-time-col,
+.consultation-duration-col,
+.consultation-room-col {
+  font-size: 14px;
+  font-weight: 600;
+  color: #323232;
+  text-align: center;
+  padding: 0 8px;
+}
+
+.dark .consultation-id-col,
+.dark .consultation-time-col,
+.dark .consultation-duration-col,
+.dark .consultation-room-col {
+  color: var(--table-text, #FFFFFF);
+}
+
+.consultation-divider {
+  width: 2px;
+  height: 50px;
+  background: #F2F2F2;
+  border-radius: 66px;
+  align-self: center;
+}
+
+.dark .consultation-divider {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.consultations-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #6B7280;
+  font-size: 14px;
+}
+
+.dark .consultations-empty {
+  color: var(--text-tertiary, #999999);
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--card-text, #323232) !important;
+  margin: 0;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+.dark .card-title {
+  color: var(--card-text, #FFFFFF) !important;
+}
+
+
+.card-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.year-select,
+.month-select {
+  background: #ffffff;
+  border: 0.946px solid #E3E7E8;
+  color: #000000;
+  padding: 0 16px;
+  padding-right: 36px;
+  height: 25px;
+  border-radius: 6.62px;
+  font-size: 14px;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='5' viewBox='0 0 10 5' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0L5 5L10 0H0Z' fill='black'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 10px 5px;
+}
+
+/* Ajustes específicos para inputs de data (month, date) para tornar setas clicáveis */
+input[type="month"].year-select,
+input[type="date"].year-select {
+  padding-right: 8px !important; /* Reduzir padding direito para não bloquear as setas nativas */
+  padding-left: 8px;
+  cursor: pointer;
+  /* Remover background-image customizado para não sobrepor o ícone nativo do calendário */
+  background-image: none !important;
+  /* Garantir que a área das setas seja clicável */
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+
+/* Para navegadores WebKit (Chrome, Safari) - garantir clicabilidade do indicador de calendário */
+input[type="month"].year-select::-webkit-calendar-picker-indicator,
+input[type="date"].year-select::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Para Firefox */
+input[type="month"].year-select::-moz-calendar-picker-indicator,
+input[type="date"].year-select::-moz-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1;
+  padding: 0;
+  margin-left: 4px;
+}
+
+.dark .year-select,
+.dark .month-select,
+.dark input[type="date"].year-select,
+.dark input[type="month"].year-select {
+  background: #000000 !important;
+  border: 0.946px solid rgba(255, 255, 255, 0.2) !important;
+  color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+/* Dark mode - ajustar setas dos inputs de data */
+.dark input[type="month"].year-select,
+.dark input[type="date"].year-select {
+  padding-right: 8px !important;
+  padding-left: 8px;
+}
+
+.dark input[type="month"].year-select::-webkit-calendar-picker-indicator,
+.dark input[type="date"].year-select::-webkit-calendar-picker-indicator {
+  filter: invert(1); /* Inverter cor da seta para modo escuro */
+  cursor: pointer;
+  opacity: 1;
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+  padding: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.dark input[type="date"],
+.dark input[type="month"] {
+  color-scheme: dark;
+  color: var(--select-text, #FFFFFF) !important;
+}
+
+.year-select:focus,
+.month-select:focus,
+input[type="date"].year-select:focus,
+input[type="month"].year-select:focus {
+  outline: none;
+  border-color: #1B4266;
+}
+
+.dark .year-select:focus,
+.dark .month-select:focus,
+.dark input[type="date"].year-select:focus,
+.dark input[type="month"].year-select:focus {
+  border-color: #2d6293 !important;
+}
+
+.btn-download,
+.btn-filter {
+  background: #ffd84d;
+  color: #111;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dark .btn-download,
+.dark .btn-filter {
+  background: #000000 !important;
+  color: #FFFFFF !important;
+  background-image: none !important;
+}
+
+.view-btn {
+  background: transparent;
+  color: #1B4266;
+  border: 1px solid rgba(27, 66, 102, 0.3);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.view-btn:hover {
+  background: rgba(27, 66, 102, 0.05);
+  border-color: rgba(27, 66, 102, 0.5);
+}
+
+.dark .view-btn {
+  color: #2d6293;
+  border: 1px solid rgba(45, 98, 147, 0.3);
+  background: transparent !important;
+  background-image: none !important;
+}
+
+.dark .view-btn:hover {
+  background: rgba(45, 98, 147, 0.1) !important;
+  border-color: rgba(45, 98, 147, 0.5);
+}
+
+/* Data Row - Removido, agora usando grid de 12 colunas */
+
+/* Chart Content */
+.chart-content {
+  min-height: 280px; /* Aumentado de 100px para 280px */
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Line Chart específico para Atendimentos */
+.line-chart {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-legend-top {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 12px; /* Reduzido de 20px para 12px */
+}
+
+.chart-legend-top .legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--legend-color, #aaa);
+}
+
+.dark .chart-legend-top .legend-item {
+  color: #FFFFFF !important;
+}
+
+.dark .chart-legend-top .legend-item span {
+  color: #FFFFFF !important;
+}
+
+.legend-line {
+  width: 24px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.legend-line.presencial {
+  background: #9770F5;
+}
+
+.legend-line.telemedicina {
+  background: #4387F5;
+}
+
+.chart-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-height: 250px;
+  max-height: 250px;
+}
+
+/* Estilos específicos para elementos 3D do SVG */
+.line-chart-3d .main-lines path {
+  transition: all 0.3s ease;
+}
+
+.line-chart-3d .main-lines path:hover {
+  stroke-width: 5;
+  filter: url(#glow) brightness(1.2);
+}
+
+.line-chart-3d .point-3d {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.line-chart-3d .point-3d:hover {
+  r: 7;
+  filter: url(#shadow) brightness(1.3);
+  transform-origin: center;
+}
+
+.line-chart-3d .axis-labels text {
+  transition: all 0.2s ease;
+}
+
+.line-chart-3d .axis-labels text:hover {
+  fill: var(--chart-text, #fff);
+  font-size: 13px;
+}
+
+/* Animação das linhas */
+.line-presencial {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 2s ease-in-out forwards;
+}
+
+.line-telemedicina {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 2s ease-in-out 0.5s forwards;
+}
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Estilos para o componente Chart3D */
+.chart-3d-container {
+  width: 100%;
+  height: 250px;
+  position: relative;
+  background: transparent;
+  overflow: visible;
+}
+
+.chart-3d-container > div {
+  background: transparent !important;
+}
+
+/* Ajustes para o Plotly */
+.chart-3d-container .plotly-graph-div {
+  background: transparent !important;
+}
+
+.chart-3d-container .svg-container {
+  background: transparent !important;
+}
+
+.chart-3d-container .main-svg {
+  background: transparent !important;
+  overflow: visible !important;
+}
+
+/* Dark mode para gráficos Plotly - ajustar cores dos textos dos eixos */
+.dark .chart-3d-container text,
+.dark .chart-3d-container .xtick text,
+.dark .chart-3d-container .ytick text {
+  fill: #FFFFFF !important;
+  opacity: 0.8 !important;
+}
+
+.dark .chart-3d-container .xgrid,
+.dark .chart-3d-container .ygrid {
+  stroke: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Estilos para o Chart3D Fallback */
+.chart-3d-fallback {
+  width: 100%;
+  height: 220px; /* Aumentado para 220px */
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  max-height: 220px;
+}
+
+.fallback-svg {
+  transform-style: preserve-3d;
+  transform: translateZ(0px);
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  transition: all 0.3s ease;
+}
+
+.fallback-svg:hover {
+  transform: translateZ(2px) scale(1.01);
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.3));
+}
+
+.line-animated {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLineFallback 2s ease-in-out forwards;
+}
+
+.point-3d-fallback {
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.point-3d-fallback:hover {
+  r: 6;
+  filter: url(#shadowEffect) brightness(1.3);
+}
+
+@keyframes drawLineFallback {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Calendário */
+.calendar-content {
+  padding: 0 12px 0 0 !important;
+  width: 100%;
+  overflow: visible;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dashboard-calendar {
+  width: 100%;
+  overflow: visible;
+  min-width: 0;
+}
+
+/* Ajustes específicos para o calendário no dashboard */
+.calendar-card {
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-card .calendar-container {
+  width: 100%;
+  overflow: visible;
+  min-width: 0;
+}
+
+.calendar-card .calendar-month-title {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.calendar-card .calendar-header-controls {
+  margin-bottom: 12px;
+}
+
+.calendar-card .calendar-cell {
+  width: 36px;
+  height: 36px;
+}
+
+.calendar-card .calendar-day-name {
+  width: 36px;
+  font-size: 12px;
+}
+
+.calendar-card .calendar-cell-number {
+  font-size: 13px;
+}
+
+.calendar-card .calendar-days-header {
+  margin-bottom: 8px;
+}
+
+.calendar-card .calendar-body {
+  gap: 6px;
+}
+
+/* Dark mode para calendário no dashboard */
+.dark .calendar-card .calendar-month-title {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-card .calendar-day-name {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-card .calendar-cell-number {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-card .calendar-cell {
+  background: #1A1A1A !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark .calendar-card .calendar-cell:hover {
+  background: #2A2A2A !important;
+}
+
+.dark .calendar-card .calendar-cell-selected {
+  background: #2d6293 !important;
+  border-color: #2d6293 !important;
+}
+
+.dark .calendar-card .calendar-cell-highlighted {
+  background: #1A1A1A !important;
+  border-color: #2d6293 !important;
+}
+
+.dark .calendar-card .calendar-cell-highlighted .calendar-cell-number {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-card .calendar-cell-monday {
+  background: rgba(255, 106, 106, 0.2) !important;
+  border-color: #FF6B6B !important;
+}
+
+.dark .calendar-card .calendar-cell-monday .calendar-cell-number {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-card .calendar-cell-disabled .calendar-cell-number {
+  color: #666666 !important;
+}
+
+/* Ajuste de margem e tamanho para telas entre 1280px e 1400px */
+@media (min-width: 1280px) and (max-width: 1400px) {
+  .calendar-content {
+    padding: 0 8px 0 0 !important;
+  }
+  
+  .calendar-card .calendar-cell {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  
+  .calendar-card .calendar-day-name {
+    width: 30px !important;
+    font-size: 11px !important;
+  }
+  
+  .calendar-card .calendar-cell-number {
+    font-size: 12px !important;
+  }
+  
+  .calendar-card .calendar-body {
+    gap: 4px !important;
+  }
+  
+  .calendar-card .calendar-days-header {
+    margin-bottom: 6px !important;
+  }
+  
+  .calendar-card .calendar-month-title {
+    font-size: 18px !important;
+  }
+}
+
+/* Ajustes responsivos do calendário para telas menores */
+@media (max-width: 1024px) {
+  .calendar-card .calendar-cell {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .calendar-card .calendar-day-name {
+    width: 32px;
+    font-size: 11px;
+  }
+  
+  .calendar-card .calendar-cell-number {
+    font-size: 12px;
+  }
+  
+  .calendar-card .calendar-body {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 768px) {
+  .calendar-content {
+    overflow: hidden !important;
+    padding: 0 8px;
+  }
+  
+  .dashboard-calendar {
+    overflow: hidden !important;
+  }
+  
+  .calendar-card {
+    overflow: hidden !important;
+  }
+  
+  .calendar-card .calendar-container {
+    overflow: hidden !important;
+    width: 100% !important;
+  }
+  
+  .calendar-card .calendar-cell {
+    width: calc((100% - 24px) / 7) !important;
+    max-width: 32px;
+    height: 32px;
+    min-width: 0;
+  }
+  
+  .calendar-card .calendar-day-name {
+    width: calc((100% - 24px) / 7) !important;
+    max-width: 32px;
+    font-size: 10px;
+    min-width: 0;
+  }
+  
+  .calendar-card .calendar-cell-number {
+    font-size: 11px;
+  }
+  
+  .calendar-card .calendar-month-title {
+    font-size: 16px;
+  }
+  
+  .calendar-card .calendar-body {
+    gap: 4px;
+  }
+  
+  .calendar-card .calendar-days-header {
+    gap: 0;
+    margin-bottom: 6px;
+  }
+  
+  .calendar-card .calendar-week {
+    gap: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .calendar-card .calendar-cell {
+    width: calc((100% - 12px) / 7) !important;
+    max-width: 28px;
+    height: 28px;
+  }
+  
+  .calendar-card .calendar-day-name {
+    width: calc((100% - 12px) / 7) !important;
+    max-width: 28px;
+    font-size: 9px;
+  }
+  
+  .calendar-card .calendar-cell-number {
+    font-size: 10px;
+  }
+  
+  .calendar-card .calendar-month-title {
+    font-size: 14px;
+  }
+  
+  .calendar-card .calendar-body {
+    gap: 3px;
+  }
+}
+
+/* Bottom Row - Removido, agora usando grid de 12 colunas */
+
+/* Gráfico de Barras 3D CSS - VERSÃO SIMPLIFICADA */
+.bar-chart-3d-css {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 160px;
+  padding: 20px 20px 20px 20px;
+  overflow: hidden;
+  margin-top: 10px;
+  gap: 8px;
+}
+
+.bar-group-3d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.bar-container-3d {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.bar-3d {
+  position: relative;
+  width: 100%;
+  max-width: 40px;
+  height: var(--bar-height);
+  background: var(--bar-color);
+  border-radius: 2px 2px 0 0;
+  box-shadow: 
+    0 2px 4px rgba(0,0,0,0.2),
+    0 0 0 1px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+  animation: barGrowth 1s ease-out;
+}
+
+.bar-3d:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow: 
+    0 4px 8px rgba(0,0,0,0.3),
+    0 0 0 1px rgba(0,0,0,0.15);
+}
+
+/* Efeito 3D simples - apenas lado direito */
+.bar-3d::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    var(--bar-color) 0%, 
+    color-mix(in srgb, var(--bar-color) 70%, black) 100%);
+  border-radius: 0 2px 2px 0;
+  transform: skewY(-5deg);
+  transform-origin: left center;
+}
+
+/* Efeito 3D simples - apenas topo */
+.bar-3d::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(180deg, 
+    color-mix(in srgb, var(--bar-color) 120%, white) 0%, 
+    var(--bar-color) 100%);
+  border-radius: 2px 2px 0 0;
+  transform: skewX(-5deg);
+  transform-origin: bottom center;
+}
+
+.bar-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--card-text, #323232);
+  margin-top: 4px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.dark .bar-value {
+  color: var(--card-text, #FFFFFF);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+}
+
+
+.bar-label-3d {
+  font-size: 12px;
+  color: var(--legend-color, #aaa);
+  font-weight: 500;
+  text-align: center;
+  margin-top: 4px;
+}
+
+
+/* Animação de crescimento das barras */
+@keyframes barGrowth {
+  from {
+    height: 0;
+    transform: scaleY(0);
+  }
+  to {
+    height: var(--bar-height);
+    transform: scaleY(1);
+  }
+}
+
+/* Animações removidas - usando versão simplificada */
+
+/* Gráfico Simples com Recharts */
+.simple-bar-chart {
+  width: 100%;
+  height: 200px;
+  padding: 5px;
+  margin-top: 10px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.simple-bar-chart .recharts-cartesian-grid-horizontal line,
+.simple-bar-chart .recharts-cartesian-grid-vertical line {
+  stroke: rgba(0, 0, 0, 0.1);
+}
+
+.dark .simple-bar-chart .recharts-cartesian-grid-horizontal line,
+.dark .simple-bar-chart .recharts-cartesian-grid-vertical line {
+  stroke: rgba(255, 255, 255, 0.1);
+}
+
+.simple-bar-chart .recharts-bar {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.simple-bar-chart .recharts-bar:hover {
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+}
+
+/* Responsividade para barras 3D */
+@media (max-width: 768px) {
+  .bar-chart-3d-css {
+    height: 120px;
+    padding: 15px 10px 15px 10px;
+    gap: 4px;
+  }
+  
+  .bar-3d {
+    max-width: 30px;
+  }
+  
+  .bar-3d::before {
+    right: -6px;
+    width: 6px;
+  }
+  
+  .bar-3d::after {
+    top: -6px;
+    height: 6px;
+  }
+  
+  /* Calendário em mobile */
+  .calendar-card .calendar-cell {
+    width: 32px !important;
+    height: 32px !important;
+  }
+  
+  .calendar-card .calendar-day-name {
+    width: 32px !important;
+    font-size: 11px !important;
+  }
+  
+  .calendar-card .calendar-cell-number {
+    font-size: 12px !important;
+  }
+  
+  .calendar-card .calendar-month-title {
+    font-size: 18px !important;
+  }
+  
+  /* Tabela de consultas em mobile - permitir scroll horizontal */
+  .consultations-table.card-dark {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+  }
+  
+  .consultations-header {
+    min-width: 700px;
+    grid-template-columns: 80px 150px 2px 80px 2px 70px 2px 70px 2px 120px !important;
+  }
+  
+  .consultation-row {
+    min-width: 700px;
+    grid-template-columns: 200px 2px 80px 2px 70px 2px 70px 2px 120px !important;
+  }
+  
+  .bar-value {
+    font-size: 10px;
+  }
+  
+  .bar-label-3d {
+    font-size: 10px;
+  }
+}
+
+/* Gráfico de Barras Semanal - 3D - Aumentado */
+.bar-chart-weekly {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 320px; /* Aumentado de 240px para 320px */
+  padding: 20px 16px 30px;
+  gap: 8px;
+  position: relative;
+  perspective: 1000px; /* Adiciona perspectiva 3D */
+  flex: 1; /* Ocupa todo o espaço disponível */
+}
+
+.bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.bar {
+  width: 28px;
+  border-radius: 14px 14px 6px 6px;
+  transition: all 0.3s ease;
+  position: relative;
+  min-height: 20px;
+  transform-style: preserve-3d;
+  transform: rotateX(15deg) rotateY(-10deg);
+  box-shadow: 
+    0 4px 16px rgba(0,0,0,0.3),
+    inset 0 2px 4px rgba(255,255,255,0.2),
+    0 0 0 1px rgba(255,255,255,0.1);
+  cursor: pointer;
+}
+
+.bar:hover {
+  transform: rotateX(20deg) rotateY(-15deg) scale(1.05);
+  box-shadow: 
+    0 8px 24px rgba(0,0,0,0.4),
+    inset 0 3px 6px rgba(255,255,255,0.3),
+    0 0 0 2px rgba(255,255,255,0.15);
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: inherit;
+  border-radius: 14px;
+  transform: translateZ(10px);
+  filter: brightness(1.3);
+}
+
+.bar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -8px;
+  bottom: 0;
+  width: 8px;
+  background: inherit;
+  transform: rotateY(90deg) translateZ(4px);
+  transform-origin: left center;
+  filter: brightness(0.7);
+  border-radius: 0 6px 6px 0;
+}
+
+/* Cores VIBRANTES das barras */
+.bar-orange { 
+  background: linear-gradient(180deg, #ff8c42 0%, #ff6b1a 100%);
+  box-shadow: 0 4px 16px rgba(255, 140, 66, 0.4);
+}
+
+.bar-pink { 
+  background: linear-gradient(180deg, #ff6b9d 0%, #e91e63 100%);
+  box-shadow: 0 4px 16px rgba(255, 107, 157, 0.4);
+}
+
+.bar-yellow { 
+  background: linear-gradient(180deg, #ffd84d 0%, #ffb300 100%);
+  box-shadow: 0 4px 16px rgba(255, 216, 77, 0.4);
+}
+
+.bar-green { 
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  box-shadow: 0 4px 16px rgba(74, 222, 128, 0.4);
+}
+
+.bar-red { 
+  background: linear-gradient(180deg, #ff4757 0%, #ff3742 100%);
+  box-shadow: 0 4px 16px rgba(255, 71, 87, 0.4);
+}
+
+.bar-gray { 
+  background: linear-gradient(180deg, #9ca3af 0%, #6b7280 100%);
+  box-shadow: 0 4px 16px rgba(156, 163, 175, 0.3);
+}
+
+.bar-label {
+  font-size: 14px;
+  color: var(--legend-color, #aaa);
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+/* Tabela de Consultas */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 8px; /* Menos espaço entre linhas */
+  display: table; /* Garantir que seja uma tabela */
+  table-layout: auto;
+}
+
+.table thead th {
+  color: var(--table-header, #aaa);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0 14px 8px; /* Menos padding */
+  text-align: left;
+}
+
+.table tbody tr {
+  background: var(--table-row-bg, #f8f9fa);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.table tbody td {
+  padding: 12px 14px;
+  font-size: 14px;
+  color: var(--table-text, #323232);
+}
+
+.table tbody td:first-child {
+  border-radius: 8px 0 0 8px;
+}
+
+.table tbody td:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.status {
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-block;
+}
+
+.status-created { 
+  background: rgba(255,164,71,0.15); 
+  color: #ffa447; 
+}
+
+.status-progress { 
+  background: rgba(79,162,255,0.15); 
+  color: #4fa2ff; 
+}
+
+.status-done { 
+  background: rgba(101,246,177,0.15); 
+  color: #65f6b1; 
+}
+
+/* Right Panel - Layout Melhorado */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  width: 300px; /* Largura ajustada */
+  height: 100%; /* Altura total disponível */
+  gap: 0; /* Remove gap entre componentes */
+  align-self: stretch; /* Estica para ocupar toda altura do grid */
+  padding-top: 0 !important; /* Remove padding superior para alinhar com o topo */
+  align-items: flex-start !important; /* Alinha no início */
+}
+
+.right-panel .card-dark {
+  margin: 0 !important; /* Remove margens do card */
+  padding: 20px !important; /* Mantém padding interno padrão */
+  border: none !important; /* Remove bordas sólidas */
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25) !important; /* Mantém sombra padrão */
+}
+
+.right-panel .status-card.card-dark {
+  padding-top: 0 !important; /* Remove padding superior para alinhar com o topo dos KPIs */
+  margin-top: 0 !important; /* Remove margem superior */
+}
+
+.unified-card {
+  background: var(--card-bg, #ffffff);
+  border: none;
+  border-radius: 3px;
+  padding: 20px;
+  color: var(--card-text, #323232);
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Seções do card unificado */
+.status-section {
+  padding: 0;
+  flex: 1; /* Status ocupa mais espaço */
+  display: flex;
+  flex-direction: column;
+  min-height: 280px; /* Altura mínima para o gráfico */
+  margin-bottom: 0; /* Remove margem - usa divisor */
+}
+
+.status-section .card-title {
+  margin-bottom: 16px; /* Espaçamento uniforme */
+  font-size: 16px;
+}
+
+/* Títulos das seções do painel direito */
+.unified-card .card-title {
+  font-size: 16px;
+  margin-bottom: 16px;
+  color: var(--card-text, #323232) !important;
+}
+
+.dark .unified-card .card-title {
+  color: var(--card-text, #FFFFFF) !important;
+}
+
+.date-section,
+.metrics-section {
+  padding: 16px 0; /* Padding uniforme */
+}
+
+.duration-section {
+  padding: 16px 0 40px 0; /* Padding inferior adicionado para melhor espaçamento */
+}
+
+/* Divisores entre seções */
+.section-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.1);
+  margin: 20px 0; /* Espaçamento uniforme */
+}
+
+.dark .section-divider {
+  background: var(--divider-color);
+}
+
+/* Gráfico de Pizza 3D */
+.pie-chart-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 16px 0;
+  flex: 1; /* Ocupa espaço disponível */
+  perspective: 800px; /* Perspectiva 3D para o container */
+}
+
+.pie-chart {
+  width: 100px; /* Tamanho menor */
+  height: 100px;
+  border-radius: 50%;
+  background: conic-gradient(
+    #ffa447 0deg 120deg,
+    #4fa2ff 120deg 240deg,
+    #65f6b1 240deg 360deg
+  );
+  position: relative;
+  display: flex;
+  flex-shrink: 0; /* Não encolhe */
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: rotateX(45deg) rotateY(-15deg);
+  box-shadow: 
+    0 8px 24px rgba(0,0,0,0.4),
+    0 4px 8px rgba(0,0,0,0.2),
+    inset 0 2px 4px rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pie-chart:hover {
+  transform: rotateX(50deg) rotateY(-20deg) scale(1.05);
+  box-shadow: 
+    0 12px 32px rgba(0,0,0,0.5),
+    0 6px 12px rgba(0,0,0,0.3),
+    inset 0 3px 6px rgba(255,255,255,0.15);
+}
+
+.pie-chart::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  background: inherit;
+  transform: translateZ(-8px);
+  filter: brightness(0.6);
+}
+
+.pie-chart::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, 
+    rgba(255,255,255,0.3) 0%, 
+    rgba(255,255,255,0.1) 50%, 
+    rgba(0,0,0,0.1) 100%
+  );
+  transform: translateZ(1px);
+}
+
+.pie-center {
+  width: 60px;
+  height: 60px;
+  background: var(--pie-center, #121316);
+  border-radius: 50%;
+  transform: translateZ(2px);
+  box-shadow: 
+    0 4px 12px rgba(0,0,0,0.5),
+    inset 0 2px 4px rgba(255,255,255,0.1);
+}
+
+.pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1; /* Ocupa espaço restante */
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* Alinha à esquerda */
+  gap: 10px; /* Gap entre dot e texto */
+  font-size: 13px; /* Fonte menor */
+  color: var(--legend-color, #aaa);
+}
+
+.legend-dot {
+  width: 10px; /* Tamanho menor */
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0; /* Não encolhe */
+}
+
+.legend-created { background: #ffa447; }
+.legend-progress { background: #4fa2ff; }
+.legend-done { background: #65f6b1; }
+
+/* Date Range Select */
+.date-range-select {
+  width: 100%;
+  background: var(--select-bg, #ffffff);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: var(--select-text, #000000);
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.dark .date-range-select {
+  background: var(--select-bg, #252525);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--select-text, #FFFFFF);
+}
+
+/* Metrics Card */
+.metric-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px; /* Espaçamento uniforme */
+}
+
+.metric-item:last-child {
+  margin-bottom: 0;
+}
+
+.metric-label {
+  font-size: 14px;
+  color: var(--label-color, #aaa);
+}
+
+.dark .metric-label {
+  color: var(--label-color, #CCCCCC);
+}
+
+.metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--card-text, #323232);
+}
+
+.dark .metric-value {
+  color: var(--card-text, #FFFFFF);
+}
+
+.metric-change {
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.metric-change.positive {
+  color: #65f6b1;
+}
+
+/* Duration Card */
+.duration-item {
+  margin-bottom: 16px;
+}
+
+.duration-item:last-child {
+  margin-bottom: 0;
+}
+
+.duration-label {
+  font-size: 14px;
+  color: var(--label-color, #666666);
+  margin-bottom: 4px;
+}
+
+.dark .duration-label {
+  color: var(--label-color, #CCCCCC);
+}
+
+.duration-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--card-text, #323232);
+  margin-bottom: 8px;
+}
+
+.dark .duration-value {
+  color: var(--card-text, #FFFFFF);
+}
+
+.progress-bar {
+  height: 8px;
+  background: var(--progress-bg, #2b2c33);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.progress-purple {
+  background: linear-gradient(90deg, #8b7cff 0%, #2b1947 100%);
+}
+
+.progress-blue {
+  background: linear-gradient(90deg, #6aa9ff 0%, #1f3d7a 100%);
+}
+
+/* Responsive */
+@media (max-width: 1400px) {
+  .dashboard-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .right-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-exact {
+    margin: -1rem;
+    padding: 1rem;
+  }
+  
+  .kpi-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .kpi {
+    border-radius: 28px !important;
+    margin: 0 !important;
+  }
+  
+  .data-row,
+  .bottom-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .greeting {
+    font-size: 24px;
+  }
+}

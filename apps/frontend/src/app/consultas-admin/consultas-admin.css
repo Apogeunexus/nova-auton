@@ -1,0 +1,794 @@
+/* Página Admin de Consultas - mesmo container e tema do dashboard principal */
+.consultas-admin-page {
+  background: #EBF3F6;
+  height: auto !important;
+  margin: -2rem;
+  padding: 2rem;
+  position: relative;
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: visible !important;
+  box-sizing: border-box;
+  /* Variáveis do tema (igual ao dashboard) */
+  --dashboard-bg: #EBF3F6;
+  --dashboard-title-color: #1a1a1a;
+  --card-bg: #ffffff;
+  --card-text: #1a1a1a;
+  --card-border: rgba(0, 0, 0, 0.1);
+  --section-border: rgba(0, 0, 0, 0.15);
+  --table-row-bg: #f8f9fa;
+  --table-text: #1a1a1a;
+  --table-header: #666666;
+  --primary-color: #1e3a5f;
+  --primary-hover: #2d4a6f;
+}
+.consultas-admin-page * {
+  box-sizing: border-box;
+}
+/* Dark mode - mesmo tema do dashboard */
+.dark .consultas-admin-page {
+  background: #0A0A0A;
+  --dashboard-bg: #0A0A0A;
+  --dashboard-title-color: #FFFFFF;
+  --card-bg: #1A1A1A;
+  --card-text: #FFFFFF;
+  --card-border: rgba(255, 255, 255, 0.1);
+  --section-border: rgba(255, 255, 255, 0.15);
+  --table-row-bg: #252525;
+  --table-text: #FFFFFF;
+  --table-header: #CCCCCC;
+  --primary-color: #1e3a5f;
+  --primary-hover: #2d4a6f;
+}
+
+.consultas-admin-page .admin-page {
+  padding: 0;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.consultas-admin-page .admin-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--section-border, var(--border-color));
+}
+
+.consultas-admin-page .admin-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.consultas-admin-page .admin-title h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--dashboard-title-color, var(--text-primary));
+  margin: 0;
+}
+
+.consultas-admin-page .admin-title svg {
+  color: #1e3a5f;
+  stroke: currentColor;
+}
+
+.consultas-admin-page .admin-subtitle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.consultas-admin-page .admin-subtitle p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.consultas-admin-page .consultation-count {
+  background: var(--hover-bg);
+  color: var(--primary-color);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.consultas-admin-page .btn-refresh {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm, 0.5rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.consultas-admin-page .btn-refresh:hover:not(:disabled) {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.consultas-admin-page .btn-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.consultas-admin-page .btn-refresh .spinning {
+  animation: ca-spin 1s linear infinite;
+}
+
+@keyframes ca-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.consultas-admin-page .admin-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+}
+
+.consultas-admin-page .admin-loading .loading-spinner {
+  animation: ca-spin 1s linear infinite;
+  color: var(--primary-color);
+  width: 48px;
+  height: 48px;
+}
+
+.consultas-admin-page .admin-loading p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.consultas-admin-page .admin-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 1rem;
+  text-align: center;
+}
+
+.consultas-admin-page .admin-error svg {
+  color: #ef4444;
+}
+
+.consultas-admin-page .admin-error h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.consultas-admin-page .admin-error p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.consultas-admin-page .btn-back {
+  margin-top: 1rem;
+  padding: 0.625rem 1.5rem;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  border-radius: var(--radius-sm, 0.5rem);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.consultas-admin-page .btn-back:hover {
+  background: var(--primary-hover);
+}
+
+.consultas-admin-page .admin-error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 0.5rem;
+  color: #dc2626;
+  margin-bottom: 1.5rem;
+}
+
+.consultas-admin-page .admin-success-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: 0.5rem;
+  color: #16a34a;
+  margin-bottom: 1.5rem;
+}
+
+.consultas-admin-page .admin-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 1rem;
+  text-align: center;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md, 0.75rem);
+  padding: 3rem;
+}
+
+.consultas-admin-page .admin-empty svg {
+  color: var(--text-tertiary);
+}
+
+.consultas-admin-page .admin-empty h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.consultas-admin-page .admin-empty p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.consultas-admin-page .admin-table-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--card-bg, var(--surface));
+  border-radius: var(--radius-md, 0.75rem);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1));
+  border: 1px solid var(--card-border, var(--border-color));
+}
+
+.consultas-admin-page .admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.consultas-admin-page .admin-table thead {
+  background: var(--table-row-bg, var(--bg-secondary));
+  border-bottom: 2px solid var(--section-border, var(--border-color));
+}
+
+.consultas-admin-page .admin-table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--table-header, var(--text-primary));
+  white-space: nowrap;
+}
+
+.consultas-admin-page .admin-table tbody tr {
+  border-bottom: 1px solid var(--border-color);
+  transition: background 0.2s;
+}
+
+.consultas-admin-page .admin-table tbody tr:hover {
+  background: var(--hover-bg);
+}
+
+.consultas-admin-page .admin-table td {
+  padding: 1rem;
+  color: var(--table-text, var(--text-secondary));
+  vertical-align: middle;
+}
+
+.consultas-admin-page .td-id {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.consultas-admin-page .td-id code {
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.75rem;
+  background: var(--bg-secondary);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  color: var(--text-primary);
+}
+
+.consultas-admin-page .btn-copy {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 0.875rem;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+
+.consultas-admin-page .btn-copy:hover {
+  opacity: 1;
+}
+
+.consultas-admin-page .td-doctor .doctor-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.consultas-admin-page .td-doctor code {
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.75rem;
+}
+
+.consultas-admin-page .td-email {
+  max-width: 250px;
+}
+
+.consultas-admin-page .td-email .medico-name {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+  margin-top: 0.25rem;
+}
+
+.consultas-admin-page .td-patient .patient-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.consultas-admin-page .td-patient code {
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.75rem;
+}
+
+.consultas-admin-page .td-patient .patient-name {
+  font-size: 0.75rem;
+  color: var(--primary-color);
+  font-weight: 500;
+}
+
+.consultas-admin-page .td-status {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.consultas-admin-page .status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.consultas-admin-page .status-created {
+  background: rgba(166, 206, 57, 0.25);
+  color: var(--primary-hover);
+}
+
+.consultas-admin-page .status-recording {
+  background: #dcfce7;
+  color: #16a34a;
+  animation: ca-pulse 2s infinite;
+}
+
+.consultas-admin-page .status-processing {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.consultas-admin-page .status-validation {
+  background: #f3e8ff;
+  color: #7c3aed;
+}
+
+.consultas-admin-page .status-default {
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+.consultas-admin-page .session-status {
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+/* Tags de origem (from) */
+.consultas-admin-page .from-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.consultas-admin-page .from-medcall {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.consultas-admin-page .from-auton {
+  background: #fce7f3;
+  color: #be185d;
+}
+
+.consultas-admin-page .from-localhost {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.consultas-admin-page .from-unknown {
+  background: var(--bg-secondary);
+  color: var(--text-tertiary);
+}
+
+/* Dark mode para tags de origem */
+[data-theme="dark"] .consultas-admin-page .from-medcall,
+.dark .consultas-admin-page .from-medcall {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93bbfd;
+}
+
+[data-theme="dark"] .consultas-admin-page .from-auton,
+.dark .consultas-admin-page .from-auton {
+  background: rgba(190, 24, 93, 0.2);
+  color: #f9a8d4;
+}
+
+[data-theme="dark"] .consultas-admin-page .from-localhost,
+.dark .consultas-admin-page .from-localhost {
+  background: rgba(217, 119, 6, 0.2);
+  color: #fcd34d;
+}
+
+@keyframes ca-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.consultas-admin-page .td-date .date-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.consultas-admin-page .td-date .date-info svg {
+  color: var(--text-tertiary);
+}
+
+.consultas-admin-page .td-date .date-fallback {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+  margin-top: 0.25rem;
+}
+
+.consultas-admin-page .td-room .room-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary-color);
+}
+
+.consultas-admin-page .td-room code {
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.75rem;
+  background: var(--bg-secondary);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.consultas-admin-page .td-room .no-room {
+  color: var(--text-tertiary);
+  font-style: italic;
+  font-size: 0.8rem;
+}
+
+.consultas-admin-page .td-webrtc {
+  min-width: 120px;
+}
+
+.consultas-admin-page .webrtc-active,
+.consultas-admin-page .webrtc-inactive {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.consultas-admin-page .webrtc-icon.active {
+  color: #16a34a;
+  animation: ca-pulse 2s infinite;
+}
+
+.consultas-admin-page .webrtc-icon.inactive {
+  color: #9ca3af;
+}
+
+.consultas-admin-page .webrtc-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.consultas-admin-page .webrtc-label.active {
+  color: #16a34a;
+}
+
+.consultas-admin-page .webrtc-label.inactive {
+  color: #9ca3af;
+}
+
+.consultas-admin-page .row-webrtc-active {
+  background: rgba(22, 163, 74, 0.05);
+  border-left: 3px solid #16a34a;
+}
+
+.consultas-admin-page .row-webrtc-active:hover {
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.consultas-admin-page .patient-id {
+  font-size: 0.7rem;
+  color: var(--text-tertiary);
+}
+
+.consultas-admin-page .td-actions {
+  min-width: 120px;
+}
+
+.consultas-admin-page .btn-terminate {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  background: #ef4444;
+  color: white;
+  border: none;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.consultas-admin-page .btn-terminate:hover:not(:disabled) {
+  background: #dc2626;
+  transform: translateY(-1px);
+}
+
+.consultas-admin-page .btn-terminate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.consultas-admin-page .btn-terminate.loading {
+  background: #9ca3af;
+}
+
+.consultas-admin-page .btn-terminate .spinning {
+  animation: ca-spin 1s linear infinite;
+}
+
+/* Dark Mode - escopado */
+.consultas-admin-page[data-theme="dark"] .admin-page,
+.consultas-admin-page.dark .admin-page,
+[data-theme="dark"] .consultas-admin-page .admin-page,
+.dark .consultas-admin-page .admin-page {
+  --bg-primary: #1f2937;
+  --bg-secondary: #111827;
+  --bg-hover: #374151;
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-tertiary: #9ca3af;
+  --border-color: #374151;
+}
+
+[data-theme="dark"] .consultas-admin-page .admin-table-container,
+.dark .consultas-admin-page .admin-table-container {
+  background: var(--bg-primary);
+}
+
+[data-theme="dark"] .consultas-admin-page .td-id code,
+.dark .consultas-admin-page .td-id code,
+[data-theme="dark"] .consultas-admin-page .td-room code,
+.dark .consultas-admin-page .td-room code {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .consultas-admin-page .admin-error-message,
+.dark .consultas-admin-page .admin-error-message {
+  background: #450a0a;
+  border-color: #7f1d1d;
+}
+
+[data-theme="dark"] .consultas-admin-page .admin-success-message,
+.dark .consultas-admin-page .admin-success-message {
+  background: #052e16;
+  border-color: #166534;
+}
+
+[data-theme="dark"] .consultas-admin-page .row-webrtc-active,
+.dark .consultas-admin-page .row-webrtc-active {
+  background: rgba(22, 163, 74, 0.15);
+}
+
+[data-theme="dark"] .consultas-admin-page .row-webrtc-active:hover,
+.dark .consultas-admin-page .row-webrtc-active:hover {
+  background: rgba(22, 163, 74, 0.2);
+}
+
+/* Tablet e telas médias */
+@media (max-width: 1024px) {
+  .consultas-admin-page .admin-page {
+    padding: 1.25rem;
+  }
+
+  .consultas-admin-page .admin-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .consultas-admin-page .admin-title h1 {
+    font-size: 1.5rem;
+  }
+
+  .consultas-admin-page .btn-refresh {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .consultas-admin-page .admin-table {
+    font-size: 0.8125rem;
+    min-width: 720px;
+  }
+
+  .consultas-admin-page .admin-table th,
+  .consultas-admin-page .admin-table td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .consultas-admin-page .td-email {
+    max-width: 180px;
+  }
+
+  .consultas-admin-page .td-webrtc {
+    min-width: 100px;
+  }
+
+  .consultas-admin-page .td-actions {
+    min-width: 100px;
+  }
+}
+
+/* Celular e telas pequenas */
+@media (max-width: 768px) {
+  .consultas-admin-page .admin-page {
+    padding: 1rem;
+  }
+
+  .consultas-admin-page .admin-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .consultas-admin-page .admin-title h1 {
+    font-size: 1.25rem;
+  }
+
+  .consultas-admin-page .admin-title svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .consultas-admin-page .admin-subtitle {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .consultas-admin-page .admin-empty {
+    min-height: 240px;
+    padding: 2rem 1.5rem;
+  }
+
+  .consultas-admin-page .admin-empty h3 {
+    font-size: 1.125rem;
+  }
+
+  .consultas-admin-page .admin-error-message,
+  .consultas-admin-page .admin-success-message {
+    padding: 0.75rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  .consultas-admin-page .admin-table-container {
+    margin: 0 -1rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    overflow-x: auto;
+  }
+
+  .consultas-admin-page .admin-table {
+    font-size: 0.75rem;
+    min-width: 680px;
+  }
+
+  .consultas-admin-page .admin-table th,
+  .consultas-admin-page .admin-table td {
+    padding: 0.5rem 0.375rem;
+  }
+
+  .consultas-admin-page .status-badge {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .consultas-admin-page .btn-terminate {
+    padding: 0.375rem 0.5rem;
+    font-size: 0.7rem;
+  }
+
+  .consultas-admin-page .btn-terminate span {
+    display: none;
+  }
+
+  .consultas-admin-page .webrtc-label {
+    display: none;
+  }
+
+  .consultas-admin-page .session-status {
+    display: block;
+    font-size: 0.65rem;
+  }
+}
+
+/* Telas muito pequenas */
+@media (max-width: 480px) {
+  .consultas-admin-page .admin-page {
+    padding: 0.75rem;
+  }
+
+  .consultas-admin-page .admin-title h1 {
+    font-size: 1.125rem;
+  }
+
+  .consultas-admin-page .consultation-count {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .consultas-admin-page .admin-loading,
+  .consultas-admin-page .admin-error {
+    min-height: 280px;
+  }
+
+  .consultas-admin-page .admin-empty {
+    padding: 1.5rem 1rem;
+  }
+}

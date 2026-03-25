@@ -1,0 +1,67 @@
+substitutions:
+  _REGION: "southamerica-east1"
+  _REPO: "medcall"
+
+images:
+  - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/medcall-realtime-service:$SHORT_SHA"
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+
+steps:
+  # ========== SETUP ==========
+  - id: "create artifact registry repo"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        gcloud artifacts repositories describe ${_REPO} --location=${_REGION} || \
+        gcloud artifacts repositories create ${_REPO} --repository-format=docker --location=${_REGION} --description="MedCall Docker images"
+
+  - id: "auth to artifact registry"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: "bash"
+    args:
+      - "-c"
+      - |
+        gcloud --quiet auth configure-docker ${_REGION}-docker.pkg.dev
+
+  # ========== BUILD REALTIME SERVICE ==========
+  - id: "build realtime-service"
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "build"
+      - "--file=configs/docker/realtime-service.Dockerfile"
+      - "--tag=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/medcall-realtime-service:$SHORT_SHA"
+      - "."
+
+  # ========== PUSH REALTIME SERVICE ==========
+  - id: "push realtime-service"
+    name: "gcr.io/cloud-builders/docker"
+    args:
+      - "push"
+      - "${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/medcall-realtime-service:$SHORT_SHA"
+
+  # ========== DEPLOY REALTIME SERVICE TO CLOUD RUN ==========
+  - id: "deploy realtime-service"
+    name: "gcr.io/google.com/cloudsdktool/cloud-sdk:slim"
+    entrypoint: "gcloud"
+    args:
+      - "run"
+      - "deploy"
+      - "medcall-realtime-service"
+      - "--image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO}/medcall-realtime-service:$SHORT_SHA"
+      - "--region=${_REGION}"
+      - "--platform=managed"
+      - "--port=8080"
+      - "--allow-unauthenticated"
+      - "--cpu=2"
+      - "--memory=2Gi"
+      - "--max-instances=10"
+      - "--min-instances=0"
+      - "--concurrency=80"
+      - "--timeout=300"
+      - "--cpu-boost"
+      - "--cpu-throttling"

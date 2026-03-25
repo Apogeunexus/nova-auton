@@ -1,0 +1,216 @@
+/* Calendar Component Styles - Design do Figma */
+.calendar-container {
+  width: 100%;
+  background: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header Controls */
+.calendar-header-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  margin-bottom: 24px;
+}
+
+.calendar-month-title {
+  font-size: 36px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0;
+  text-transform: capitalize;
+  line-height: 1.2;
+}
+
+/* Days of Week Header */
+.calendar-days-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  margin-bottom: 16px;
+  justify-items: center;
+}
+
+.calendar-day-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #000000;
+  width: 46px;
+}
+
+.calendar-day-sunday {
+  color: #FF4747;
+}
+
+/* Calendar Body */
+.calendar-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.calendar-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  justify-items: center;
+}
+
+/* Calendar Cells */
+.calendar-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 47px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  border: 1.44px solid #CFCFCF;
+  background: #FFFFFF;
+}
+
+.calendar-cell-number {
+  font-size: 18px;
+  font-weight: 400;
+  color: #000000;
+  z-index: 1;
+}
+
+/* Cell States */
+.calendar-cell:hover {
+  transform: scale(1.05);
+}
+
+.calendar-cell-disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.calendar-cell-disabled:hover {
+  transform: none;
+}
+
+.calendar-cell-disabled .calendar-cell-number {
+  color: #666;
+}
+
+/* Data selecionada: fundo azul sólido, texto branco */
+.calendar-cell-selected {
+  background: #3194FF !important;
+  border-color: #3194FF !important;
+}
+
+.calendar-cell-selected .calendar-cell-number {
+  color: #FFFFFF !important;
+  font-weight: 400;
+}
+
+/* Datas com consultas (highlighted): borda azul, fundo branco */
+.calendar-cell-highlighted {
+  background: #FFFFFF;
+  border-color: #3194FF;
+}
+
+.calendar-cell-highlighted .calendar-cell-number {
+  color: #000000;
+}
+
+/* Segundas-feiras: borda vermelha, fundo vermelho claro */
+.calendar-cell-monday {
+  background: rgba(255, 106, 106, 0.14);
+  border-color: #FF5959;
+}
+
+.calendar-cell-monday .calendar-cell-number {
+  color: #515151;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .calendar-cell {
+    width: 36px;
+    height: 37px;
+  }
+  
+  .calendar-cell-number {
+    font-size: 14px;
+  }
+  
+  .calendar-month-title {
+    font-size: 24px;
+  }
+  
+  .calendar-day-name {
+    width: 36px;
+    font-size: 14px;
+  }
+}
+
+/* ==================== DARK MODE STYLES ==================== */
+.dark .calendar-month-title {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-day-name {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-day-sunday {
+  color: #FF6B6B !important;
+}
+
+.dark .calendar-cell {
+  background: #1A1A1A !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark .calendar-cell-number {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-cell:hover {
+  background: #2A2A2A !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.dark .calendar-cell-disabled {
+  opacity: 0.4 !important;
+}
+
+.dark .calendar-cell-disabled .calendar-cell-number {
+  color: #666666 !important;
+}
+
+.dark .calendar-cell-selected {
+  background: #2d6293 !important;
+  border-color: #2d6293 !important;
+}
+
+.dark .calendar-cell-selected .calendar-cell-number {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-cell-highlighted {
+  background: #1A1A1A !important;
+  border-color: #2d6293 !important;
+}
+
+.dark .calendar-cell-highlighted .calendar-cell-number {
+  color: #FFFFFF !important;
+}
+
+.dark .calendar-cell-monday {
+  background: rgba(255, 106, 106, 0.2) !important;
+  border-color: #FF6B6B !important;
+}
+
+.dark .calendar-cell-monday .calendar-cell-number {
+  color: #FFFFFF !important;
+}

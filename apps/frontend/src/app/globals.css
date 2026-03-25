@@ -921,6 +921,33 @@ html.tutorial-active body {
   color: var(--text-primary);
 }
 
+/* Tutorial graduation cap button - highlighted */
+.tutorial-restart-btn {
+  background: linear-gradient(135deg, #1B4266, #2a6a9e) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 2px 8px rgba(27, 66, 102, 0.3);
+  transition: all 0.2s ease !important;
+}
+.tutorial-restart-btn:hover {
+  background: linear-gradient(135deg, #153755, #236089) !important;
+  box-shadow: 0 4px 12px rgba(27, 66, 102, 0.4) !important;
+  transform: translateY(-1px);
+}
+.tutorial-restart-btn .theme-icon {
+  width: 22px !important;
+  height: 22px !important;
+  color: #ffffff !important;
+}
+.dark .tutorial-restart-btn {
+  background: linear-gradient(135deg, #2a6a9e, #3a8ac4) !important;
+  color: #ffffff !important;
+}
+.dark .tutorial-restart-btn:hover {
+  background: linear-gradient(135deg, #236089, #3280b8) !important;
+}
+
 /* Dark mode theme button */
 .dark .theme-toggle-button {
   color: #cccccc;

@@ -1,9 +1,9 @@
 'use client';
 
-import { Search, Bell, User, LogOut, ChevronDown, Moon, Sun, Settings, GraduationCap } from 'lucide-react';
+import { Search, Bell, User, LogOut, ChevronDown, Moon, Sun, Settings, GraduationCap, RotateCcw, PlayCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter, usePathname } from 'next/navigation';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from 'next-themes';
@@ -84,8 +84,23 @@ export function Header() {
 
 
 
+  const [showTutorialMenu, setShowTutorialMenu] = useState(false);
+  const tutorialMenuRef = useRef<HTMLDivElement>(null);
+
+  // Close tutorial menu on outside click
+  useEffect(() => {
+    if (!showTutorialMenu) return;
+    const handleClick = (e: MouseEvent) => {
+      if (tutorialMenuRef.current && !tutorialMenuRef.current.contains(e.target as Node)) {
+        setShowTutorialMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showTutorialMenu]);
+
   const handleRestartTutorial = useCallback(() => {
-    // Clear all tutorial done flags for current page
+    setShowTutorialMenu(false);
     const keysToRemove: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -95,8 +110,14 @@ export function Header() {
     }
     keysToRemove.forEach(k => localStorage.removeItem(k));
     localStorage.setItem('auton_tutorial_active', 'true');
-    // Dispatch custom event so TutorialPopup can listen
     window.dispatchEvent(new CustomEvent('tutorial-restart'));
+  }, []);
+
+  const [showVideoModal, setShowVideoModal] = useState(false);
+
+  const handleWatchLesson = useCallback(() => {
+    setShowTutorialMenu(false);
+    setShowVideoModal(true);
   }, []);
 
   return (
@@ -107,15 +128,90 @@ export function Header() {
           {/* Right Side Actions */}
           <div className="header-actions">
 
-          {/* Tutorial Restart */}
-          <button
-            className="theme-toggle-button tutorial-restart-btn"
-            onClick={handleRestartTutorial}
-            title="Iniciar tutorial da pagina"
-            aria-label="Iniciar tutorial"
-          >
-            <GraduationCap className="theme-icon" />
-          </button>
+          {/* Tutorial Menu */}
+          <div className="tutorial-menu-wrapper" ref={tutorialMenuRef} style={{ position: 'relative' }}>
+            <button
+              className="theme-toggle-button tutorial-restart-btn"
+              onClick={() => setShowTutorialMenu(!showTutorialMenu)}
+              title="Tutorial e aulas"
+              aria-label="Tutorial e aulas"
+            >
+              <GraduationCap className="theme-icon" />
+            </button>
+
+            {showTutorialMenu && (
+              <div className="tutorial-dropdown" style={{
+                position: 'fixed',
+                top: tutorialMenuRef.current ? `${tutorialMenuRef.current.getBoundingClientRect().bottom + 4}px` : '72px',
+                right: 'auto',
+                left: tutorialMenuRef.current ? `${tutorialMenuRef.current.getBoundingClientRect().right - 220}px` : 'auto',
+                background: 'var(--card-bg, #ffffff)',
+                border: '1px solid var(--border-color, #e5e7eb)',
+                borderRadius: '10px',
+                boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                minWidth: '220px',
+                zIndex: 9999,
+                animation: 'dropdownFadeIn 0.2s ease-out',
+                overflow: 'hidden',
+              }}>
+                <div style={{
+                  padding: '12px 16px',
+                  borderBottom: '1px solid var(--border-color, #e5e7eb)',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--text-secondary, #6b7280)',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                }}>
+                  Central de Ajuda
+                </div>
+                <button
+                  onClick={handleRestartTutorial}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'var(--text-primary, #1a1a1a)',
+                    fontSize: '14px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'background 0.15s',
+                  }}
+                  onMouseOver={(e) => (e.currentTarget.style.background = 'var(--hover-bg, #f3f4f6)')}
+                  onMouseOut={(e) => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <RotateCcw size={16} style={{ color: 'var(--text-secondary, #6b7280)' }} />
+                  Reiniciar Tutorial
+                </button>
+                <button
+                  onClick={handleWatchLesson}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    width: '100%',
+                    padding: '12px 16px',
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'var(--text-primary, #1a1a1a)',
+                    fontSize: '14px',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                    transition: 'background 0.15s',
+                  }}
+                  onMouseOver={(e) => (e.currentTarget.style.background = 'var(--hover-bg, #f3f4f6)')}
+                  onMouseOut={(e) => (e.currentTarget.style.background = 'transparent')}
+                >
+                  <PlayCircle size={16} style={{ color: 'var(--text-secondary, #6b7280)' }} />
+                  Assistir Aula
+                </button>
+              </div>
+            )}
+          </div>
 
           {/* Theme Toggle */}
           <button
@@ -203,6 +299,122 @@ export function Header() {
           </div>
         </div>
       </header>
+
+      {/* Video Lesson Modal */}
+      {showVideoModal && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 99999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(0, 0, 0, 0.7)',
+            backdropFilter: 'blur(6px)',
+          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setShowVideoModal(false); }}
+        >
+          <div style={{
+            background: 'var(--card-bg, #ffffff)',
+            borderRadius: '16px',
+            width: '90vw',
+            maxWidth: '960px',
+            maxHeight: '90vh',
+            overflow: 'hidden',
+            boxShadow: '0 25px 60px rgba(0, 0, 0, 0.3)',
+            animation: 'dropdownFadeIn 0.25s ease-out',
+          }}>
+            {/* Modal Header */}
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '20px 24px',
+              borderBottom: '1px solid var(--border-color, #e5e7eb)',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '10px',
+                  background: 'linear-gradient(135deg, #1B4266, #2a6a9e)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                  <PlayCircle size={20} color="#fff" />
+                </div>
+                <div>
+                  <h2 style={{
+                    fontSize: '18px',
+                    fontWeight: 700,
+                    color: 'var(--text-primary, #1a1a1a)',
+                    margin: 0,
+                  }}>
+                    Aula - {pathname === '/dashboard' ? 'Dashboard' : pathname === '/consultas' ? 'Consultas' : pathname === '/agenda' ? 'Agenda' : pathname === '/pacientes' ? 'Pacientes' : pathname === '/configuracoes' ? 'Configuracoes' : pathname?.includes('/consulta/nova') ? 'Nova Consulta' : 'Plataforma'}
+                  </h2>
+                  <p style={{
+                    fontSize: '13px',
+                    color: 'var(--text-secondary, #6b7280)',
+                    margin: 0,
+                  }}>
+                    Aprenda a utilizar esta tela
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowVideoModal(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--text-secondary, #999)',
+                  cursor: 'pointer',
+                  fontSize: '24px',
+                  padding: '4px 8px',
+                  borderRadius: '8px',
+                  transition: 'background 0.15s',
+                }}
+                onMouseOver={(e) => (e.currentTarget.style.background = 'var(--hover-bg, #f3f4f6)')}
+                onMouseOut={(e) => (e.currentTarget.style.background = 'none')}
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Video Player Area */}
+            <div style={{
+              position: 'relative',
+              width: '100%',
+              paddingTop: '56.25%',
+              background: '#000',
+            }}>
+              {/* Replace src with actual video URL per page */}
+              <div style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexDirection: 'column',
+                gap: '16px',
+                color: '#fff',
+              }}>
+                <PlayCircle size={64} strokeWidth={1.5} style={{ opacity: 0.6 }} />
+                <p style={{ fontSize: '16px', opacity: 0.7 }}>Video em breve</p>
+              </div>
+              {/*
+              <iframe
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+                src="https://www.youtube.com/embed/VIDEO_ID"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+              */}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
