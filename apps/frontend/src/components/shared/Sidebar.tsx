@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   LayoutDashboard,
   Building2,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
@@ -33,6 +34,7 @@ const menuItems = [
   { icon: Calendar, label: 'Agenda', href: '/agenda' },
   { icon: User, label: 'Pacientes', href: '/pacientes' },
   { icon: Settings, label: 'Configurações', href: '/configuracoes' },
+  { icon: GraduationCap, label: 'Treinamento', href: '/treinamento' },
 ];
 
 const clinicMenuItems = [
