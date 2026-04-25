@@ -10,12 +10,15 @@ import {
   MessageCircle,
   Calendar,
   User,
+  Users,
   Settings,
   LogOut,
   ShieldCheck,
   LayoutDashboard,
   Building2,
   GraduationCap,
+  HeartHandshake,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
@@ -29,12 +32,19 @@ interface SidebarProps {
 const menuItems = [
   { icon: Home, label: 'Home', href: '/dashboard' },
   { icon: FileText, label: 'Nova Consulta', href: '/consulta/nova' },
-
   { icon: MessageCircle, label: 'Consultas', href: '/consultas' },
   { icon: Calendar, label: 'Agenda', href: '/agenda' },
   { icon: User, label: 'Pacientes', href: '/pacientes' },
   { icon: Settings, label: 'Configurações', href: '/configuracoes' },
   { icon: GraduationCap, label: 'Treinamento', href: '/treinamento' },
+];
+
+const menuItems2 = [
+  { icon: Home, label: 'Home 2.0', href: '/dashboard-2' },
+  { icon: MessageCircle, label: 'Consultas 2.0', href: '/consultas-2' },
+  { icon: Users, label: 'Pacientes 2.0', href: '/pacientes-2' },
+  { icon: HeartHandshake, label: 'Rede de Apoio 2.0', href: '/rede-apoio' },
+  { icon: Sparkles, label: 'Chat IA 2.0', href: '/chat-ia' },
 ];
 
 const clinicMenuItems = [
@@ -170,6 +180,28 @@ export function Sidebar({ expanded, onExpandedChange, isTopMenu = false }: Sideb
             </Link>
           );
         })}
+
+        {/* Divisor + Seção 2.0 */}
+        <div className="nav-divider" style={{ height: 1, background: 'var(--border-color, rgba(200,200,200,.3))', margin: '6px 8px', borderRadius: 1 }} />
+        <span className="nav-section-label">2.0</span>
+        {menuItems2.map((item) => {
+          const Icon = item.icon;
+          const isActive = pathname === item.href;
+          return (
+            <Link key={item.href} href={item.href} className={`nav-btn ${isActive ? 'is-active' : ''}`} data-tutorial-nav={item.label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '-')}>
+              <Icon size={24} />
+              <span className="nav-label">{item.label}</span>
+            </Link>
+          );
+        })}
+
+        {/* Divisor antes dos menus administrativos */}
+        {(isClinicAdmin || isAdmin) && (
+          <>
+            <div className="nav-divider" style={{ height: 1, background: 'var(--border-color, rgba(200,200,200,.3))', margin: '6px 8px', borderRadius: 1 }} />
+            <span className="nav-section-label">Admin</span>
+          </>
+        )}
 
         {/* Menu Gestão de Clínica - visível apenas para administradores de clínica */}
         {isClinicAdmin && clinicMenuItems.map((item) => {

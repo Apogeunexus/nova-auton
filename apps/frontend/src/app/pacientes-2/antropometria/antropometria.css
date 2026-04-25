@@ -1,0 +1,507 @@
+/* =====================================================
+   AVALIAÇÃO ANTROPOMÉTRICA
+   ===================================================== */
+
+@keyframes antro-fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes antro-fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes antro-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Page ─────────────────────────────────────────── */
+.antro-page {
+  width: 100%;
+  max-width: 100%;
+  padding: 1.5rem 2rem 3rem;
+  box-sizing: border-box;
+  animation: antro-fadeIn .4s ease forwards;
+}
+
+/* ── Back ─────────────────────────────────────────── */
+.antro-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary-color, #1B4266);
+  font-weight: 600;
+  font-size: .875rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s ease;
+  margin-bottom: 1.25rem;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.antro-back:hover {
+  color: var(--primary-hover, #153350);
+}
+
+.dark .antro-back {
+  color: #93c5fd;
+}
+
+.dark .antro-back:hover {
+  color: #bfdbfe;
+}
+
+/* ── Header Card ──────────────────────────────────── */
+.antro-header-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  animation: antro-fadeUp .45s ease forwards;
+}
+
+.antro-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.antro-header-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* antro-header-icon styles are in globals.css */
+
+.antro-title {
+  font-size: 1.1875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+  letter-spacing: -.3px;
+}
+
+.antro-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .8125rem;
+  color: var(--text-secondary);
+}
+
+.antro-meta svg { vertical-align: -2px; }
+
+.antro-meta-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-color);
+}
+
+.antro-header-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+
+/* ── Action Button (pill) ─────────────────────────── */
+.antro-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 100px;
+  background: var(--card-bg, #fff);
+  color: var(--text-secondary);
+  font-size: .75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s ease;
+  white-space: nowrap;
+}
+
+.antro-action-btn:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* ── Grids ────────────────────────────────────────── */
+.antro-results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.antro-basic-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+/* ── Panel ────────────────────────────────────────── */
+.antro-panel {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  animation: antro-fadeUp .5s ease forwards;
+}
+
+.antro-panel-full {
+  margin-bottom: 1.25rem;
+}
+
+.antro-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.antro-panel-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -.2px;
+}
+
+/* ── Info Banner ──────────────────────────────────── */
+.antro-info-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: .625rem .875rem;
+  background: rgba(59, 130, 246, .05);
+  border: 1px solid rgba(59, 130, 246, .15);
+  border-radius: .625rem;
+  font-size: .8125rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.antro-info-banner svg { color: #3b82f6; flex-shrink: 0; }
+.antro-info-banner a { color: var(--primary-color); font-weight: 600; text-decoration: none; }
+.antro-info-banner a:hover { text-decoration: underline; }
+
+.dark .antro-info-banner {
+  background: rgba(147, 197, 253, .08);
+  border-color: rgba(147, 197, 253, .2);
+}
+
+.dark .antro-info-banner svg { color: #93c5fd; }
+.dark .antro-info-banner a { color: #93c5fd; }
+
+/* ── Basic Fields Grid ────────────────────────────── */
+.antro-basic-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+/* ── Collapsible Section ──────────────────────────── */
+.antro-section {
+  margin-bottom: .5rem;
+}
+
+.antro-section-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: .75rem .875rem;
+  border: 1px solid var(--border-color);
+  border-radius: .625rem;
+  background: var(--bg-primary);
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.antro-section-trigger:hover {
+  background: var(--hover-bg);
+}
+
+.antro-section-trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.antro-section-trigger-left svg {
+  color: var(--primary-color);
+  opacity: .7;
+}
+
+.antro-chevron {
+  color: var(--text-secondary);
+  transition: transform .25s ease;
+}
+
+.antro-chevron.open {
+  transform: rotate(180deg);
+}
+
+.antro-section-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s cubic-bezier(.4, 0, .2, 1);
+}
+
+.antro-section-body.open {
+  max-height: 1200px;
+}
+
+.antro-section-inner {
+  padding: .875rem 0 .25rem;
+}
+
+/* ── Field Grid ───────────────────────────────────── */
+.antro-field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: .625rem;
+}
+
+.antro-field {}
+
+.antro-label {
+  display: block;
+  font-size: .6875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 3px;
+}
+
+.antro-unit {
+  opacity: .6;
+}
+
+.antro-input {
+  width: 100%;
+  padding: .5rem .75rem;
+  border: 1px solid var(--border-color);
+  border-radius: .5rem;
+  background: var(--input-bg, var(--bg-primary));
+  color: var(--text-primary);
+  font-size: .8125rem;
+  box-sizing: border-box;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  outline: none;
+}
+
+.antro-input:focus {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px var(--primary-color-alpha, rgba(30,58,95,.12));
+}
+
+.antro-input::placeholder {
+  color: var(--text-secondary);
+  opacity: .5;
+}
+
+/* ── Save Button ──────────────────────────────────── */
+.antro-save-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  width: 100%;
+  padding: .75rem;
+  border: none;
+  border-radius: 100px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+  position: relative;
+  overflow: hidden;
+}
+
+.antro-save-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,.2) 0%, transparent 70%);
+  transition: opacity .3s ease;
+}
+
+.antro-save-btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(30, 58, 95, .25);
+}
+
+.antro-save-btn:hover::after { opacity: 1; }
+
+/* ── Result Groups ────────────────────────────────── */
+.antro-result-group {
+  margin-bottom: 1.25rem;
+}
+
+.antro-result-group:last-child {
+  margin-bottom: 0;
+}
+
+.antro-group-label {
+  font-size: .6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--primary-color);
+  margin-bottom: .5rem;
+  padding-bottom: .5rem;
+  border-bottom: 2px solid var(--primary-color);
+  opacity: .8;
+}
+
+.antro-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .5rem 0;
+  border-bottom: 1px solid var(--border-color);
+  gap: .75rem;
+}
+
+.antro-result-row:last-child {
+  border-bottom: none;
+}
+
+.antro-result-label {
+  font-size: .8125rem;
+  color: var(--text-secondary);
+  flex: 1;
+  min-width: 0;
+}
+
+.antro-result-right {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+
+.antro-result-value {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.antro-result-value.accent {
+  color: var(--primary-color);
+}
+
+.dark .antro-result-value.accent {
+  color: #93c5fd;
+}
+
+.dark .antro-group-label {
+  color: #93c5fd;
+}
+
+.dark .antro-link-btn {
+  color: #93c5fd;
+}
+
+.dark .antro-evol-value {
+  color: #93c5fd !important;
+}
+
+.antro-atual-badge {
+  color: var(--primary-color);
+  background: rgba(30, 58, 95, .08);
+}
+
+.dark .antro-atual-badge {
+  color: #93c5fd;
+  background: rgba(147, 197, 253, .12);
+}
+
+.antro-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: none;
+  background: none;
+  color: var(--primary-color);
+  font-size: .6875rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background .15s ease;
+}
+
+.antro-link-btn:hover {
+  background: rgba(30, 58, 95, .06);
+}
+
+/* ── Loader ───────────────────────────────────────── */
+.antro-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 2rem;
+  gap: .75rem;
+  color: var(--text-secondary);
+  font-size: .875rem;
+}
+
+.antro-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border-color);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: antro-spin .8s linear infinite;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+@media (max-width: 1024px) {
+  .antro-results-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .antro-basic-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .antro-page {
+    padding: 1rem 1rem 2rem;
+  }
+
+  .antro-header-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .antro-basic-grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .antro-field-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

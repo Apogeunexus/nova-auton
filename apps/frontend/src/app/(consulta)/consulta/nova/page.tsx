@@ -29,16 +29,16 @@ function NovaConsultaContent() {
 
   return (
     <>
-    <TutorialPopup steps={NOVA_CONSULTA_STEPS} pageKey="nova-consulta" />
-    <CreateConsultationRoom
-      onRoomCreated={handleRoomCreated}
-      onCancel={handleCancel}
-      // Props para iniciar a partir de um agendamento
-      agendamentoId={agendamentoId}
-      preselectedPatientId={patientId}
-      preselectedPatientName={patientName}
-      preselectedConsultationType={consultationType === 'TELEMEDICINA' ? 'online' : consultationType === 'PRESENCIAL' ? 'presencial' : undefined}
-    />
+      <CreateConsultationRoom
+        onRoomCreated={handleRoomCreated}
+        onCancel={handleCancel}
+        // Props para iniciar a partir de um agendamento
+        agendamentoId={agendamentoId}
+        preselectedPatientId={patientId}
+        preselectedPatientName={patientName}
+        preselectedConsultationType={consultationType === 'TELEMEDICINA' ? 'online' : consultationType === 'PRESENCIAL' ? 'presencial' : undefined}
+      />
+      <TutorialPopup steps={NOVA_CONSULTA_STEPS} pageKey="nova-consulta" showWelcome={false} />
     </>
   );
 }

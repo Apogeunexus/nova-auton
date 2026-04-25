@@ -1,0 +1,741 @@
+/* =====================================================
+   DETALHES DO PACIENTE 2.0
+   ===================================================== */
+
+/* ── Keyframes ───────────────────────────────────── */
+@keyframes det-fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes det-fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes det-scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+@keyframes det-spin {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* ── Page Shell ──────────────────────────────────── */
+.det-page {
+  width: 100%;
+  padding: 1.5rem 2rem 3rem 1rem;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+  animation: det-fadeIn .4s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+/* ── Back Button ─────────────────────────────────── */
+.det-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary-color, #1B4266);
+  font-weight: 600;
+  font-size: .875rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s ease;
+  margin-bottom: 1.25rem;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.det-back:hover {
+  color: var(--primary-hover, #153350);
+}
+
+.dark .det-back {
+  color: #93c5fd;
+}
+
+.dark .det-back:hover {
+  color: #bfdbfe;
+}
+
+/* ── Patient Header ──────────────────────────────── */
+.det-header {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  margin-bottom: 0;
+  animation: det-fadeUp .5s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+.det-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.det-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.det-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary-color);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+.det-patient-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.det-patient-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+  letter-spacing: -.3px;
+}
+
+.det-patient-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.det-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .8125rem;
+  color: var(--text-secondary);
+}
+
+.det-meta-item svg {
+  width: 14px;
+  height: 14px;
+  opacity: .6;
+  flex-shrink: 0;
+}
+
+.det-header-badges {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-shrink: 0;
+}
+
+.det-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 11px;
+  border-radius: 100px;
+  font-size: .75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.det-badge.success { background: #dcfce7; color: #15803d; }
+.det-badge.warning { background: #fef3c7; color: #92400e; }
+.det-badge.info    { background: #dbeafe; color: #1e40af; }
+.det-badge.neutral { background: #f3f4f6; color: #6b7280; }
+.det-badge.danger  { background: #fee2e2; color: #991b1b; }
+
+/* ── Tabs Bar ────────────────────────────────────── */
+.det-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 0 1rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin-top: .75rem;
+  margin-bottom: 1.5rem;
+  animation: det-fadeUp .55s cubic-bezier(.4,0,.2,1) forwards;
+  animation-delay: .05s;
+  opacity: 0;
+}
+
+.det-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.det-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: .875rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: .8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  position: relative;
+  transition: color .2s ease;
+}
+
+.det-tab::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 1rem;
+  right: 1rem;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--primary-color);
+  transform: scaleX(0);
+  transition: transform .25s cubic-bezier(.4,0,.2,1);
+}
+
+.det-tab:hover {
+  color: var(--text-primary);
+}
+
+.det-tab.active {
+  color: var(--primary-color);
+  font-weight: 600;
+}
+
+.dark .det-tab.active {
+  color: #ffffff;
+}
+
+.det-tab.active::after {
+  transform: scaleX(1);
+}
+
+.dark .det-tab.active::after {
+  background: #ffffff;
+}
+
+.dark .anamnese-chip {
+  color: #93c5fd !important;
+  background: rgba(147, 197, 253, .1) !important;
+  border-color: rgba(147, 197, 253, .25) !important;
+}
+
+.dark .anamnese-score-value {
+  color: #93c5fd !important;
+}
+
+.dark .anamnese-score-bar {
+  background: #93c5fd !important;
+}
+
+.anamnese-section-icon {
+  color: var(--primary-color);
+}
+
+.dark .anamnese-section-icon {
+  color: #93c5fd;
+}
+
+.proto-accent {
+  color: var(--primary-color);
+}
+
+.dark .proto-accent {
+  color: #93c5fd !important;
+}
+
+.det-tab svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ── Tab Content ─────────────────────────────────── */
+.det-tab-content {
+  animation: det-fadeUp .4s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+/* ── Placeholder (temporary) ─────────────────────── */
+.det-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  animation: det-scaleIn .4s ease forwards;
+}
+
+.det-placeholder-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 1rem;
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+
+.det-placeholder h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 .5rem;
+}
+
+.det-placeholder p {
+  font-size: .875rem;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 360px;
+}
+
+/* ── Loading / Error ─────────────────────────────── */
+.det-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5rem 2rem;
+  gap: 1rem;
+}
+
+.det-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--border-color);
+  border-top: 3px solid var(--primary-color);
+  border-radius: 50%;
+  animation: det-spin .8s linear infinite;
+}
+
+.det-loading-text {
+  font-size: .875rem;
+  color: var(--text-secondary);
+}
+
+.det-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  gap: 1rem;
+  text-align: center;
+}
+
+.det-error-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+/* ── Shared: Section Card ────────────────────────── */
+.det-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  transition: transform .3s cubic-bezier(.4,0,.2,1), box-shadow .3s cubic-bezier(.4,0,.2,1);
+}
+
+.det-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .06);
+}
+
+.det-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 .25rem;
+}
+
+.det-card-subtitle {
+  font-size: .8125rem;
+  color: var(--text-secondary);
+  margin: 0 0 1rem;
+}
+
+/* ── Shared: Section Header ──────────────────────── */
+.det-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.det-section-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -.2px;
+}
+
+/* ── Shared: Button ──────────────────────────────── */
+.det-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .625rem 1.25rem;
+  border: none;
+  border-radius: 100px;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .3s cubic-bezier(.4,0,.2,1);
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.det-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,.2) 0%, transparent 70%);
+  transition: opacity .3s ease;
+}
+
+.det-btn:hover::after {
+  opacity: 1;
+}
+
+.det-btn-primary {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.det-btn-primary:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(30, 58, 95, .25);
+}
+
+.det-btn-secondary {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.det-btn-secondary:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.dark .det-btn-secondary {
+  border-color: rgba(147, 197, 253, .3);
+  color: #93c5fd;
+}
+
+.dark .det-btn-secondary:hover {
+  border-color: #93c5fd;
+  color: #93c5fd;
+  background: rgba(147, 197, 253, .1);
+}
+
+.det-btn-sm {
+  padding: .4rem .875rem;
+  font-size: .75rem;
+}
+
+/* ── Shared: Empty State ─────────────────────────── */
+.det-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  gap: .75rem;
+}
+
+.det-empty-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 1rem;
+  background: var(--bg-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+
+.det-empty h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.det-empty p {
+  font-size: .8125rem;
+  color: var(--text-secondary);
+  margin: 0;
+  max-width: 320px;
+}
+
+/* ── Shared: List Item (row hover) ───────────────── */
+.det-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .875rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  position: relative;
+  transition: background .25s ease, padding-left .3s ease;
+}
+
+.det-list-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 12%;
+  bottom: 12%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--primary-color);
+  transform: scaleY(0);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+}
+
+.det-list-item:hover::before {
+  transform: scaleY(1);
+}
+
+.det-list-item:hover {
+  background: var(--hover-bg, rgba(0,0,0,.02));
+  padding-left: calc(1rem + 6px);
+}
+
+.det-list-item:last-child {
+  border-bottom: none;
+}
+
+/* ── Shared: Modal ───────────────────────────────── */
+.det-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, .6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2147483647;
+  padding: 1.5rem;
+  overflow: hidden;
+  animation: det-fadeIn .2s ease forwards;
+  box-sizing: border-box;
+}
+
+.det-modal {
+  background: var(--card-bg, #fff);
+  border-radius: 1rem;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .15);
+  max-width: 720px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: det-scaleIn .3s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+.det-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.det-modal-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.det-modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+.det-modal-close:hover {
+  background: var(--hover-bg);
+  color: var(--text-primary);
+}
+
+.det-modal-body {
+  padding: 1.5rem;
+}
+
+.det-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .75rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+/* ── Shared: Collapsible Section ─────────────────── */
+.det-collapsible-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .875rem 1rem;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: .75rem;
+  cursor: pointer;
+  transition: background .2s ease;
+  user-select: none;
+}
+
+.det-collapsible-header:hover {
+  background: var(--hover-bg);
+}
+
+.det-collapsible-title {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.det-collapsible-chevron {
+  transition: transform .25s ease;
+  color: var(--text-secondary);
+}
+
+.det-collapsible-chevron.open {
+  transform: rotate(180deg);
+}
+
+.det-collapsible-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .35s cubic-bezier(.4,0,.2,1);
+}
+
+.det-collapsible-body.open {
+  max-height: 2000px;
+}
+
+/* ── Shared: Toggle ──────────────────────────────── */
+.det-toggle {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--border-color);
+  border: none;
+  cursor: pointer;
+  transition: background .25s ease;
+  flex-shrink: 0;
+}
+
+.det-toggle.active {
+  background: var(--primary-color);
+}
+
+.det-toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .25s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,.15);
+}
+
+.det-toggle.active::after {
+  transform: translateX(18px);
+}
+
+/* ── Responsive ──────────────────────────────────── */
+@media (max-width: 768px) {
+  .det-page {
+    padding: 1rem 1rem 2rem;
+  }
+
+  .det-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+  }
+
+  .det-header-badges {
+    align-self: flex-start;
+  }
+
+  .det-tabs-bar {
+    padding: 0 .5rem;
+  }
+
+  .det-tab {
+    padding: .75rem .75rem;
+    font-size: .75rem;
+  }
+}
+
+/* ── Dark mode: alinhar com tokens --h2-* (cadastro-2 / home-2) ─────── */
+.dark .det-page,
+.dark .det-modal-overlay,
+.dark .det-modal {
+  --card-bg: #14202c;
+  --bg-primary: #0e1724;
+  --bg-secondary: #182838;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --hover-bg: rgba(255, 255, 255, 0.04);
+  --input-bg: #182838;
+  --text-primary: #f0eff4;
+  --text-secondary: #cbd3e1;
+
+  /* Primary legível no dark — navy #1e3a5f some em fundo escuro */
+  --primary-color: #93c5fd;
+  --primary-hover: #bfdbfe;
+}
+

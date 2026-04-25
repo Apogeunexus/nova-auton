@@ -1,35 +1,50 @@
-import Header from '@/components/landing-lp/layout/Header';
-import HeroSection from '@/components/landing-lp/hero/HeroSection';
-import ProblemSection from '@/components/landing-lp/problem-section/ProblemSection';
-import SolutionSection from '@/components/landing-lp/solution-section/SolutionSection';
-import ApplicationSection from '@/components/landing-lp/application-section/ApplicationSection';
-import FeaturesSection from '@/components/landing-lp/features-section/FeaturesSection';
-import AgentsSection from '@/components/landing-lp/agents-section/AgentsSection';
-import ADSMethodSection from '@/components/landing-lp/ads-method-section/ADSMethodSection';
-import TestimonialsSection from '@/components/landing-lp/testimonials-section/TestimonialsSection';
-import PricingSection from '@/components/landing-lp/pricing-section/PricingSection';
-import FAQSection from '@/components/landing-lp/faq-section/FAQSection';
-import CTASection from '@/components/landing-lp/cta-section/CTASection';
-import Footer from '@/components/landing-lp/footer/Footer';
+import LandingNav from '@/components/landing2/LandingNav';
+import LandingHero from '@/components/landing2/LandingHero';
+import LandingPropositoBlock from '@/components/landing2/LandingPropositoBlock';
+import LandingFundadoresGrid from '@/components/landing2/LandingFundadoresGrid';
+import LandingPersonasGrid from '@/components/landing2/LandingPersonasGrid';
+import LandingPainGrid from '@/components/landing2/LandingPainGrid';
+import LandingSolutionGrid from '@/components/landing2/LandingSolutionGrid';
+import LandingTagTransition from '@/components/landing2/LandingTagTransition';
+import LandingCapabilitiesGrid from '@/components/landing2/LandingCapabilitiesGrid';
+import LandingDomainsCloud from '@/components/landing2/LandingDomainsCloud';
+import LandingMethodADS from '@/components/landing2/LandingMethodADS';
+import LandingROIBlock from '@/components/landing2/LandingROIBlock';
+import LandingPlansSection from '@/components/landing2/LandingPlansSection';
+import LandingGuaranteeBlock from '@/components/landing2/LandingGuaranteeBlock';
+import LandingFAQAccordion from '@/components/landing2/LandingFAQAccordion';
+import LandingTestimonialsCarousel from '@/components/landing2/LandingTestimonialsCarousel';
+import LandingFeaturesCarousel from '@/components/landing2/LandingFeaturesCarousel';
+import LandingCTABanner from '@/components/landing2/LandingCTABanner';
+import LandingFooter from '@/components/landing2/LandingFooter';
 
 export default function LandingPage() {
   return (
-    <div className="landing-lp-root min-h-screen bg-white">
-      <Header />
+    <>
+      <a href="#top" className="land2-skip">
+        Pular para o conteúdo
+      </a>
+      <LandingNav />
       <main>
-        <HeroSection />
-        <ProblemSection />
-        <SolutionSection />
-        <ApplicationSection />
-        <FeaturesSection />
-        <AgentsSection />
-        <ADSMethodSection />
-        <TestimonialsSection />
-        <PricingSection />
-        <FAQSection />
-        <CTASection />
-        <Footer />
+        <LandingHero />
+        <LandingPropositoBlock />
+        <LandingFundadoresGrid />
+        <LandingPersonasGrid />
+        <LandingPainGrid />
+        <LandingSolutionGrid />
+        <LandingTagTransition />
+        <LandingCapabilitiesGrid />
+        <LandingDomainsCloud />
+        <LandingMethodADS />
+        <LandingROIBlock />
+        <LandingPlansSection />
+        <LandingGuaranteeBlock />
+        <LandingFAQAccordion />
+        <LandingTestimonialsCarousel />
+        <LandingFeaturesCarousel />
+        <LandingCTABanner />
       </main>
-    </div>
+      <LandingFooter />
+    </>
   );
 }

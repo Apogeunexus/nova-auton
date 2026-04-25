@@ -1,0 +1,1293 @@
+/* =====================================================
+   REDE DE APOIO - ESTILOS DEDICADOS
+   ===================================================== */
+
+/* ---------- Page Header (Glass Morphism - Card) ---------- */
+.rede-apoio-page-header {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--radius-xl, 24px);
+  padding: 32px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.rede-apoio-page-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #1e3a5f 0%, #0d9488 50%, #7c3aed 100%);
+}
+
+.rede-apoio-page-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Page Header (Floating - sem card) ---------- */
+.rede-apoio-page-header-floating {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 0 0 20px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-color, #C4D9E5);
+}
+
+.rede-apoio-page-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.rede-apoio-page-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-secondary, #64748B);
+  margin: 4px 0 0 0;
+}
+
+.rede-apoio-page-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.rede-apoio-stat {
+  text-align: center;
+}
+
+.rede-apoio-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--primary-color, #1e3a5f);
+}
+
+.rede-apoio-stat-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #64748B);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ---------- Filter Bar ---------- */
+.rede-apoio-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.rede-apoio-filter-search {
+  position: relative;
+  flex: 1;
+  min-width: 240px;
+}
+
+.rede-apoio-filter-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary, #64748B);
+  pointer-events: none;
+}
+
+.rede-apoio-filter-input {
+  width: 100%;
+  padding: 10px 12px 10px 40px;
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  color: var(--text-primary, #1A1A1A);
+  background: var(--card-bg, #fff);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.rede-apoio-filter-input:focus {
+  border-color: var(--primary-color, #1e3a5f);
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+}
+
+.rede-apoio-filter-selects {
+  display: flex;
+  gap: 8px;
+}
+
+.rede-apoio-filter-select-wrapper {
+  position: relative;
+}
+
+.rede-apoio-filter-select-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-secondary, #64748B);
+  pointer-events: none;
+}
+
+.rede-apoio-filter-select {
+  padding: 10px 16px 10px 12px;
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  color: var(--text-primary, #1A1A1A);
+  background: var(--card-bg, #fff);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+  appearance: auto;
+}
+
+.rede-apoio-filter-select-wrapper .rede-apoio-filter-select {
+  padding-left: 34px;
+}
+
+.rede-apoio-filter-select:focus {
+  border-color: var(--primary-color, #1e3a5f);
+}
+
+/* ---------- Top 3 por Especialidade ---------- */
+.rede-apoio-top3-section {
+  margin-bottom: 32px;
+}
+
+.rede-apoio-top3-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.rede-apoio-top3-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.rede-apoio-top3-title svg {
+  color: #F59E0B;
+}
+
+.rede-apoio-top3-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.rede-apoio-top3-tab {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border-color, #C4D9E5);
+  background: var(--card-bg, #fff);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-secondary, #64748B);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.rede-apoio-top3-tab:hover {
+  border-color: var(--primary-color, #1e3a5f);
+  color: var(--primary-color, #1e3a5f);
+}
+
+.rede-apoio-top3-tab-active {
+  background: var(--primary-color, #1e3a5f);
+  color: #fff;
+  border-color: var(--primary-color, #1e3a5f);
+}
+
+.rede-apoio-top3-tab-active:hover {
+  color: #fff;
+}
+
+/* Top 3 Grid - exactly 3 cards */
+.rede-apoio-top3-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 768px) {
+  .rede-apoio-top3-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rede-apoio-top3-header {
+    flex-direction: column;
+  }
+}
+
+/* Top 3 Card */
+.rede-apoio-top3-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 16px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  position: relative;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rede-apoio-top3-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(30, 58, 95, 0.12);
+}
+
+.rede-apoio-top3-card-rank {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.rede-apoio-top3-card-avatar {
+  margin-top: 8px;
+}
+
+.rede-apoio-top3-card-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary, #1A1A1A);
+  margin: 4px 0 0;
+  line-height: 1.3;
+}
+
+.rede-apoio-top3-card-crm {
+  font-size: 0.72rem;
+  color: var(--text-secondary, #64748B);
+  margin: 0;
+}
+
+.rede-apoio-top3-card-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--primary-color, #1e3a5f);
+  margin-top: 4px;
+}
+
+.rede-apoio-top3-card-price span {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-secondary, #64748B);
+}
+
+.rede-apoio-top3-card-disp {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #64748B);
+  margin: 0;
+}
+
+.rede-apoio-top3-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.rede-apoio-top3-card-actions .rede-apoio-btn-outline,
+.rede-apoio-top3-card-actions .rede-apoio-btn-primary {
+  flex: 1;
+}
+
+/* ---------- Grid ---------- */
+.rede-apoio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+@media (max-width: 1024px) {
+  .rede-apoio-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .rede-apoio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rede-apoio-filter-bar {
+    flex-direction: column;
+  }
+
+  .rede-apoio-filter-search {
+    min-width: 100%;
+  }
+
+  .rede-apoio-filter-selects {
+    width: 100%;
+  }
+
+  .rede-apoio-filter-select {
+    flex: 1;
+  }
+
+  .rede-apoio-page-header-content,
+  .rede-apoio-page-header-floating {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rede-apoio-page-stats {
+    width: 100%;
+    justify-content: space-around;
+  }
+}
+
+/* ---------- Professional Card ---------- */
+.rede-apoio-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  position: relative;
+}
+
+.rede-apoio-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(30, 58, 95, 0.12);
+  border-color: rgba(30, 58, 95, 0.2);
+}
+
+.rede-apoio-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.rede-apoio-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.rede-apoio-avatar-lg {
+  width: 80px;
+  height: 80px;
+}
+
+.rede-apoio-avatar-text {
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.5px;
+}
+
+.rede-apoio-avatar-lg .rede-apoio-avatar-text {
+  font-size: 1.5rem;
+}
+
+.rede-apoio-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rede-apoio-card-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.rede-apoio-card-crm {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #64748B);
+  margin: 2px 0 0;
+}
+
+.rede-apoio-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.rede-apoio-card-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #64748B);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.rede-apoio-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rede-apoio-card-detail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-secondary, #64748B);
+}
+
+.rede-apoio-card-detail svg {
+  color: var(--primary-color, #1e3a5f);
+  flex-shrink: 0;
+}
+
+.rede-apoio-card-price {
+  font-weight: 700;
+  color: var(--primary-color, #1e3a5f);
+  font-size: 0.95rem;
+}
+
+.rede-apoio-card-price-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #64748B);
+}
+
+.rede-apoio-card-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color, #C4D9E5);
+}
+
+/* ---------- Buttons ---------- */
+.rede-apoio-btn-primary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: var(--primary-color, #1e3a5f);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  text-decoration: none;
+}
+
+.rede-apoio-btn-primary:hover {
+  background: var(--primary-hover, #2d4a6f);
+  transform: translateY(-1px);
+}
+
+.rede-apoio-btn-outline {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--primary-color, #1e3a5f);
+  border: 1px solid var(--primary-color, #1e3a5f);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  text-decoration: none;
+}
+
+.rede-apoio-btn-outline:hover {
+  background: rgba(30, 58, 95, 0.05);
+  transform: translateY(-1px);
+}
+
+.rede-apoio-btn-sm {
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  border-radius: 8px;
+}
+
+.rede-apoio-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: transparent;
+  color: var(--text-secondary, #64748B);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  text-decoration: none;
+}
+
+.rede-apoio-btn-ghost:hover {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: var(--text-secondary, #64748B);
+}
+
+.rede-apoio-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  color: #EF4444;
+  border: 1px solid #FECACA;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.rede-apoio-btn-danger:hover {
+  background: #FEF2F2;
+}
+
+.rede-apoio-btn-success {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  color: #059669;
+  border: 1px solid #A7F3D0;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.rede-apoio-btn-success:hover {
+  background: #ECFDF5;
+}
+
+/* ---------- Profile Page ---------- */
+.rede-apoio-profile {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+}
+
+@media (max-width: 768px) {
+  .rede-apoio-profile {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rede-apoio-profile-main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.rede-apoio-profile-header {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 16px;
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.rede-apoio-profile-info h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0 0 4px;
+}
+
+.rede-apoio-profile-info p {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #64748B);
+  margin: 0;
+}
+
+.rede-apoio-profile-section {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.rede-apoio-profile-section h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0 0 16px;
+}
+
+.rede-apoio-profile-bio {
+  font-size: 0.9rem;
+  color: var(--text-secondary, #64748B);
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* ---------- Price Card (Glass) ---------- */
+.rede-apoio-price-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rede-apoio-price-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary-color, #1e3a5f);
+}
+
+.rede-apoio-price-label {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #64748B);
+}
+
+/* ---------- Availability Schedule ---------- */
+.rede-apoio-schedule {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 768px) {
+  .rede-apoio-schedule {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .rede-apoio-schedule {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.rede-apoio-schedule-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rede-apoio-schedule-day-header {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-primary, #1A1A1A);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--border-color, #C4D9E5);
+}
+
+.rede-apoio-schedule-slot {
+  background: rgba(30, 58, 95, 0.06);
+  border: 1px solid rgba(30, 58, 95, 0.12);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.7rem;
+  text-align: center;
+  color: var(--primary-color, #1e3a5f);
+  font-weight: 500;
+}
+
+.rede-apoio-schedule-empty {
+  font-size: 0.7rem;
+  color: var(--text-secondary, #64748B);
+  text-align: center;
+  padding: 8px 0;
+  opacity: 0.5;
+}
+
+/* ---------- Schedule Editor (Cadastro) ---------- */
+.rede-apoio-schedule-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rede-apoio-schedule-editor-day {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.rede-apoio-schedule-editor-day-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rede-apoio-schedule-editor-day-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary, #1A1A1A);
+}
+
+.rede-apoio-schedule-editor-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rede-apoio-schedule-editor-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rede-apoio-schedule-editor-slot input[type="time"] {
+  padding: 6px 10px;
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--text-primary, #1A1A1A);
+  background: var(--input-bg, #E6F1F6);
+  outline: none;
+}
+
+.rede-apoio-schedule-editor-slot input[type="time"]:focus {
+  border-color: var(--primary-color, #1e3a5f);
+}
+
+.rede-apoio-schedule-editor-slot span {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #64748B);
+}
+
+/* ---------- Referral Card ---------- */
+.rede-apoio-referral-card {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: box-shadow 0.2s;
+}
+
+.rede-apoio-referral-card:hover {
+  box-shadow: 0 4px 16px rgba(30, 58, 95, 0.08);
+}
+
+.rede-apoio-referral-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rede-apoio-referral-patient {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0 0 2px;
+}
+
+.rede-apoio-referral-meta {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #64748B);
+  margin: 0;
+}
+
+.rede-apoio-referral-motivo {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #64748B);
+  margin: 6px 0 0;
+  line-height: 1.4;
+}
+
+.rede-apoio-referral-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .rede-apoio-referral-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .rede-apoio-referral-actions {
+    width: 100%;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color, #C4D9E5);
+  }
+}
+
+/* ---------- Status Badges ---------- */
+.rede-apoio-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.rede-apoio-status-pendente {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.rede-apoio-status-aceito {
+  background: #D1FAE5;
+  color: #065F46;
+}
+
+.rede-apoio-status-recusado {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+.rede-apoio-status-concluido {
+  background: #DBEAFE;
+  color: #1E40AF;
+}
+
+.rede-apoio-status-cancelado {
+  background: #F3F4F6;
+  color: #6B7280;
+}
+
+/* ---------- Modal ---------- */
+.rede-apoio-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10100;
+  padding: 16px;
+  animation: rede-apoio-fade-in 0.2s ease;
+}
+
+.rede-apoio-modal {
+  background: var(--card-bg, #fff);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: rede-apoio-slide-up 0.25s ease;
+}
+
+.rede-apoio-modal-header {
+  padding: 24px 24px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: var(--card-bg, #fff);
+  z-index: 1;
+}
+
+.rede-apoio-modal-header h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0;
+}
+
+.rede-apoio-modal-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text-secondary, #64748B);
+  transition: background 0.15s;
+}
+
+.rede-apoio-modal-close:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.rede-apoio-modal-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rede-apoio-modal-footer {
+  padding: 0 24px 24px;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ---------- Form Fields ---------- */
+.rede-apoio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rede-apoio-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary, #1A1A1A);
+}
+
+.rede-apoio-label-required::after {
+  content: ' *';
+  color: #EF4444;
+}
+
+.rede-apoio-input,
+.rede-apoio-textarea,
+.rede-apoio-select {
+  padding: 10px 14px;
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: var(--text-primary, #1A1A1A);
+  background: var(--input-bg, #E6F1F6);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+.rede-apoio-input:focus,
+.rede-apoio-textarea:focus,
+.rede-apoio-select:focus {
+  border-color: var(--primary-color, #1e3a5f);
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+}
+
+.rede-apoio-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.rede-apoio-field-error {
+  font-size: 0.75rem;
+  color: #EF4444;
+}
+
+/* ---------- Tabs ---------- */
+.rede-apoio-tabs {
+  display: flex;
+  gap: 0;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--border-color, #C4D9E5);
+}
+
+.rede-apoio-tab {
+  padding: 12px 24px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary, #64748B);
+  background: none;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s;
+}
+
+.rede-apoio-tab:hover {
+  color: var(--text-primary, #1A1A1A);
+}
+
+.rede-apoio-tab-active {
+  color: var(--primary-color, #1e3a5f);
+}
+
+.rede-apoio-tab-active::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--primary-color, #1e3a5f);
+  border-radius: 1px;
+}
+
+/* ---------- Empty State ---------- */
+.rede-apoio-empty {
+  text-align: center;
+  padding: 60px 24px;
+  color: var(--text-secondary, #64748B);
+}
+
+.rede-apoio-empty-icon {
+  margin-bottom: 16px;
+  opacity: 0.3;
+}
+
+.rede-apoio-empty h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0 0 8px;
+}
+
+.rede-apoio-empty p {
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+/* ---------- Pagination ---------- */
+.rede-apoio-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.rede-apoio-pagination-btn {
+  padding: 8px 14px;
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--text-primary, #1A1A1A);
+  background: var(--card-bg, #fff);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.rede-apoio-pagination-btn:hover:not(:disabled) {
+  background: rgba(30, 58, 95, 0.05);
+}
+
+.rede-apoio-pagination-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rede-apoio-pagination-btn-active {
+  background: var(--primary-color, #1e3a5f);
+  color: #fff;
+  border-color: var(--primary-color, #1e3a5f);
+}
+
+.rede-apoio-pagination-info {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #64748B);
+}
+
+/* ---------- Registration Form ---------- */
+.rede-apoio-form {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #C4D9E5);
+  border-radius: 16px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.rede-apoio-form-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary, #1A1A1A);
+  margin: 0;
+}
+
+.rede-apoio-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .rede-apoio-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rede-apoio-form-actions {
+  display: flex;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+/* ---------- Toast / Notification ---------- */
+.rede-apoio-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--primary-color, #1e3a5f);
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  box-shadow: 0 8px 32px rgba(30, 58, 95, 0.3);
+  z-index: 2000;
+  animation: rede-apoio-slide-up 0.3s ease, rede-apoio-fade-out 0.3s ease 2.7s forwards;
+}
+
+/* ---------- Back Link ---------- */
+.rede-apoio-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--text-secondary, #64748B);
+  text-decoration: none;
+  margin-bottom: 16px;
+  transition: color 0.15s;
+}
+
+.rede-apoio-back-link:hover {
+  color: var(--primary-color, #1e3a5f);
+}
+
+/* ---------- Animations ---------- */
+@keyframes rede-apoio-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rede-apoio-slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rede-apoio-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* ---------- Dark Mode ---------- */
+/* Alinhar cards com tokens --h2-* (cadastro-2 / home-2) */
+.dark .rede-apoio-page,
+.dark .rede-apoio-modal-overlay,
+.dark .rede-apoio-modal {
+  --card-bg: #14202c;
+  --bg-primary: #0e1724;
+  --bg-secondary: #182838;
+  --border-color: rgba(255, 255, 255, 0.08);
+  --hover-bg: rgba(255, 255, 255, 0.04);
+  --input-bg: #182838;
+  --text-primary: #f0eff4;
+  --text-secondary: #cbd3e1;
+
+  /* Primary legível no dark — navy #1e3a5f some em fundo escuro */
+  --primary-color: #93c5fd;
+  --primary-hover: #bfdbfe;
+}
+
+.dark .rede-apoio-page-header {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .rede-apoio-card {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .rede-apoio-card:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.dark .rede-apoio-price-card {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .rede-apoio-modal {
+  background: #14202c;
+}
+
+.dark .rede-apoio-referral-card {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .rede-apoio-schedule-slot {
+  background: rgba(71, 101, 235, 0.15);
+  border-color: rgba(71, 101, 235, 0.25);
+}
+
+.dark .rede-apoio-top3-card {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .rede-apoio-top3-tab {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .rede-apoio-top3-tab-active {
+  background: var(--primary-color, #1e3a5f);
+  border-color: var(--primary-color, #1e3a5f);
+}
+
+.dark .rede-apoio-toast {
+  background: #0d9488;
+}

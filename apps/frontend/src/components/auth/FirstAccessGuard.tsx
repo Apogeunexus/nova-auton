@@ -32,8 +32,8 @@ export function FirstAccessGuard({ children }: { children: React.ReactNode }) {
 
                 if (data?.primeiro_acesso) {
                     // If first access is true, and NOT on update-password page, redirect
-                    if (pathname !== '/auth/update-password') {
-                        router.replace('/auth/update-password');
+                    if (pathname !== '/auth-2/update-password' && pathname !== '/auth/update-password') {
+                        router.replace('/auth-2/update-password');
                         return;
                     }
                 }
@@ -51,7 +51,7 @@ export function FirstAccessGuard({ children }: { children: React.ReactNode }) {
                     if (assinatura && assinatura.assinatura_ativa === false) {
                         await supabase.auth.signOut();
                         const event = assinatura.event || '';
-                        router.replace(`/auth/signin?subscription=inactive&event=${encodeURIComponent(event)}`);
+                        router.replace(`/auth-2/signin?subscription=inactive&event=${encodeURIComponent(event)}`);
                         return;
                     }
                 }

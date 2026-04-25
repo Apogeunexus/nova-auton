@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
-import '../globals.css';
+import '../(dashboard)/dashboard-2/tokens.css';
 import './landing-tailwind.css';
 import './landing.css';
 
 export const metadata: Metadata = {
-  title: 'AUTON Health - IA para Diagnóstico de Doenças Crônicas e Autoimunes',
-  description: 'A primeira IA para diagnosticar e solucionar a causa raiz de doenças crônicas, autoimunes e de saúde mental. Mais de 3.000 médicos confiam na AUTON AI.',
+  title: 'Auton Health — A 1ª IA de causa raiz da saúde integrativa',
+  description:
+    'A primeira IA focada 100% em ajudar profissionais da saúde a identificar e tratar a causa raiz. Criada por profissionais, para profissionais.',
 };
 
 export default function LandingLayout({
@@ -13,5 +14,5 @@ export default function LandingLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <div className="land2-root">{children}</div>;
 }

@@ -1,0 +1,115 @@
+/* ════════════════════════════════════════════════════════════════
+   HOME 2.0 — Design Tokens
+   Fusão: Bonescreen + MediSensonic + AUTON 2.0 existentes
+   Tokens locais à home2; light e dark, compatíveis com next-themes
+   ════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Neutrals / Surfaces (Light) ─────────────────────────────── */
+  --h2-bg:              #fafafa;
+  --h2-bg-tinted:       #EBF3F6;          /* Tier C surfaces */
+  --h2-surface:         #ffffff;
+  --h2-surface-raised:  #ffffff;
+
+  --h2-text:            #1f1d2a;
+  --h2-text-secondary:  #5b5875;
+  --h2-text-muted:      #7a788f;
+
+  --h2-border:          rgba(31, 29, 42, 0.10);
+  --h2-border-subtle:   rgba(31, 29, 42, 0.06);
+  --h2-border-strong:   rgba(31, 29, 42, 0.18);
+
+  /* ── Brand / Action ──────────────────────────────────────────── */
+  --h2-primary:         #1e3a5f;          /* AUTON navy primary */
+  --h2-primary-hover:   #2d4a6f;
+  --h2-action:          #4765eb;          /* MediSensonic ultra-blue */
+  --h2-action-hover:    #8d9eeb;
+  --h2-accent:          #ff6418;          /* Bonescreen orange — critical */
+  --h2-accent-hover:    #d45314;
+
+  /* ── Semantic ────────────────────────────────────────────────── */
+  --h2-success:         #10b981;
+  --h2-success-bg:      rgba(16, 185, 129, 0.10);
+  --h2-warning:         #f59e0b;
+  --h2-warning-bg:      rgba(245, 158, 11, 0.10);
+  --h2-danger:          #ef4444;
+  --h2-danger-bg:       rgba(239, 68, 68, 0.10);
+  --h2-info:            #4765eb;
+  --h2-info-bg:         rgba(71, 101, 235, 0.10);
+
+  /* ── Chart series (preserve existing) ────────────────────────── */
+  --h2-series-presencial:   #9770F5;
+  --h2-series-telemedicina: #4387F5;
+  --h2-series-nova:         #4765eb;
+  --h2-series-retorno:      #10b981;
+  --h2-series-cancelado:    #ef4444;
+
+  /* ── Radius ──────────────────────────────────────────────────── */
+  --h2-radius-sm:       0.5rem;
+  --h2-radius:          1rem;
+  --h2-radius-lg:       1.25rem;
+  --h2-radius-pill:     999px;
+
+  /* ── Spacing ─────────────────────────────────────────────────── */
+  --h2-space-1:         0.25rem;
+  --h2-space-2:         0.5rem;
+  --h2-space-3:         0.75rem;
+  --h2-space-4:         1rem;
+  --h2-space-5:         1.25rem;
+  --h2-space-6:         1.5rem;
+  --h2-space-8:         2rem;
+  --h2-space-10:        2.5rem;
+  --h2-space-12:        3rem;
+
+  /* ── Shadow ──────────────────────────────────────────────────── */
+  --h2-shadow-sm:  0 1px 2px rgba(31,29,42,.04), 0 1px 3px rgba(31,29,42,.04);
+  --h2-shadow-md:  0 4px 16px rgba(31,29,42,.06), 0 1px 2px rgba(31,29,42,.04);
+  --h2-shadow-lg:  0 12px 32px rgba(31,29,42,.10), 0 4px 8px rgba(31,29,42,.04);
+  --h2-shadow-xl:  0 24px 48px rgba(30,58,95,.18);
+  --h2-shadow-action: 0 6px 16px rgba(71,101,235,.18);
+
+  /* ── Typography ──────────────────────────────────────────────── */
+  --h2-font-sans:       'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --h2-font-display:    'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* ── Motion ──────────────────────────────────────────────────── */
+  --h2-ease:            cubic-bezier(0.4, 0, 0.2, 1);
+  --h2-ease-out-soft:   cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  --h2-transition-fast: 0.18s var(--h2-ease);
+  --h2-transition:      0.35s var(--h2-ease);
+  --h2-transition-slow: 0.6s var(--h2-ease);
+}
+
+/* ── Dark mode overrides (applied via next-themes on .dark or [data-theme=dark]) ── */
+.dark {
+  --h2-bg:              #0e1724;
+  --h2-bg-tinted:       #0f1620;
+  --h2-surface:         #14202c;
+  --h2-surface-raised:  #182838;
+
+  --h2-text:            #f0eff4;
+  --h2-text-secondary:  #cbd3e1;
+  --h2-text-muted:      #8898ab;
+
+  --h2-border:          rgba(255, 255, 255, 0.08);
+  --h2-border-subtle:   rgba(255, 255, 255, 0.05);
+  --h2-border-strong:   rgba(255, 255, 255, 0.16);
+
+  --h2-primary:         #1e3a5f;
+  --h2-primary-hover:   #2d4a6f;
+
+  --h2-shadow-sm:  0 1px 2px rgba(0,0,0,.3), 0 1px 3px rgba(0,0,0,.25);
+  --h2-shadow-md:  0 4px 16px rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.3);
+  --h2-shadow-lg:  0 12px 32px rgba(0,0,0,.45), 0 4px 8px rgba(0,0,0,.3);
+  --h2-shadow-xl:  0 24px 48px rgba(0,0,0,.55);
+  --h2-shadow-action: 0 6px 16px rgba(71,101,235,.30);
+}
+
+/* Respect reduced motion globally for Home 2.0 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --h2-transition-fast: 0.01ms;
+    --h2-transition:      0.01ms;
+    --h2-transition-slow: 0.01ms;
+  }
+}

@@ -7,9 +7,9 @@ import { Plus, Search, MoreVertical, Edit, Trash2, Phone, Mail, MapPin, Calendar
 import { PatientForm } from '@/components/patients/PatientForm';
 import { supabase } from '@/lib/supabase';
 import { gatewayClient } from '@/lib/gatewayClient';
+import { TutorialPopup } from '@/components/dashboard/TutorialPopup';
+import { PACIENTES_STEPS } from '@/components/dashboard/tutorialSteps';
 import './pacientes.css';
-import { TutorialPopup } from '../../components/dashboard/TutorialPopup';
-import { PACIENTES_STEPS } from '../../components/dashboard/tutorialSteps';
 
 // Tipos locais para pacientes - apenas campos da tabela patients
 interface Patient {
@@ -71,12 +71,13 @@ interface PatientsResponse {
 }
 
 export default function PatientsPage() {
-  const { showSuccess, showError, showWarning } = useNotifications();
+  const { showSuccess, showError, showWarning, showInfo } = useNotifications();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+  const [anamneseStatus, setAnamneseStatus] = useState<Record<string, string>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'archived'>('all');
   const [viewMode, setViewMode] = useState<'cards' | 'list'>('cards');
@@ -123,6 +124,20 @@ export default function PatientsPage() {
       console.log('👤 Primeiro paciente (exemplo):', data.patients[0]);
       setPatients(data.patients);
       setPagination(data.pagination);
+
+      // Buscar status da anamnese para cada paciente
+      if (data.patients.length > 0) {
+        const patientIds = data.patients.map((p: Patient) => p.id);
+        const { data: anamneseData } = await supabase
+          .from('a_cadastro_anamnese')
+          .select('paciente_id, status')
+          .in('paciente_id', patientIds);
+        if (anamneseData) {
+          const statusMap: Record<string, string> = {};
+          anamneseData.forEach((a: any) => { statusMap[a.paciente_id] = a.status; });
+          setAnamneseStatus(statusMap);
+        }
+      }
     } catch (err) {
       console.error('❌ Erro ao buscar pacientes:', err);
       setError(err instanceof Error ? err.message : 'Erro desconhecido');
@@ -212,6 +227,9 @@ export default function PatientsPage() {
             parts.push(` WhatsApp não enviado: ${response.whatsappError}`);
           }
           showSuccess(parts.join(' '), 'Sucesso');
+          if (response.whatsappSent && response.usedDefaultDevice) {
+            showInfo('Mensagem enviada pelo dispositivo padrão. Conecte seu WhatsApp em Conexão para enviar pelo seu número.', 'WhatsApp');
+          }
         } else {
           showWarning(
             `${response.message || 'Usuário criado com sucesso!'}\n\n⚠️ Link de acesso não foi enviado: ${response.emailError || 'Erro desconhecido'}\n\nUse o botão "Reenviar Credenciais" para tentar novamente.`,
@@ -282,6 +300,9 @@ export default function PatientsPage() {
           parts.push(` WhatsApp não enviado: ${response.whatsappError}`);
         }
         showSuccess(parts.join(' '), 'Link Enviado');
+        if (response.whatsappSent && response.usedDefaultDevice) {
+          showInfo('Mensagem enviada pelo dispositivo padrão. Conecte seu WhatsApp em Conexão para enviar pelo seu número.', 'WhatsApp');
+        }
       } else {
         showWarning(
           `Link de acesso não foi enviado: ${response.emailError || 'Erro desconhecido'}`,
@@ -471,6 +492,9 @@ export default function PatientsPage() {
           whatsappOk = false;
         } else {
           whatsappOk = !!whatsappResponse.success;
+          if (whatsappOk && (whatsappResponse as any).usedDefaultDevice) {
+            showInfo('Mensagem enviada pelo dispositivo padrão. Conecte seu WhatsApp em Conexão para enviar pelo seu número.', 'WhatsApp');
+          }
         }
       }
 
@@ -522,19 +546,15 @@ export default function PatientsPage() {
 
   return (
     <div className="patients-page">
-      <TutorialPopup steps={PACIENTES_STEPS} pageKey="pacientes" />
       <div className="patients-container">
         {/* Header */}
         <div className="patients-header">
           <div className="patients-header-content">
             <h1 className="patients-title">Lista de Pacientes</h1>
-            <button
-              onClick={() => setShowForm(true)}
-              className="btn btn-primary btn-novo-paciente"
-            >
+            <Link href="/cadastro/pacientes" className="btn btn-primary btn-novo-paciente">
               <Plus className="btn-icon" />
               Novo Paciente
-            </button>
+            </Link>
           </div>
           <div className="patients-count-badge">
             {pagination.total} {pagination.total === 1 ? 'paciente cadastrado' : 'pacientes cadastrados'}
@@ -633,7 +653,7 @@ export default function PatientsPage() {
                             />
                           ) : null}
                           <div className="avatar-placeholder-table" style={{ display: patient.profile_pic ? 'none' : 'flex' }}>
-                            <span className="avatar-initial-table">{initials}</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                           </div>
                         </div>
                         <div className="patient-name-badge-container">
@@ -728,38 +748,42 @@ export default function PatientsPage() {
                     <div className="table-cell-divider"></div>
                     <div className="table-cell table-cell-acoes">
                       <div className="patient-actions-table">
-                        <button
-                          className="action-btn-table email"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleSendAnamneseEmailAndWhatsApp(patient.id);
-                          }}
-                          disabled={sendingAnamnese === patient.id}
-                          title="Enviar anamnese por email e WhatsApp"
-                        >
-                          {sendingAnamnese === patient.id ? (
-                            <>
-                              <Loader2 size={16} className="spinning" style={{ animation: 'spin 1s linear infinite' }} />
-                              <span>Enviando...</span>
-                            </>
-                          ) : (
-                            <>
-                              <Send size={16} />
-                              <span>Email e WhatsApp</span>
-                            </>
-                          )}
-                        </button>
-                        <button
-                          className={`action-btn-table copy ${copySuccess === patient.id ? 'success' : ''}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleCopyAnamneseLink(patient.id);
-                          }}
-                          title="Copiar link da anamnese inicial"
-                        >
-                          <Copy size={16} />
-                          <span>Copiar Link</span>
-                        </button>
+                        {anamneseStatus[patient.id] !== 'preenchida' && (
+                          <button
+                            className="action-btn-table email"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSendAnamneseEmailAndWhatsApp(patient.id);
+                            }}
+                            disabled={sendingAnamnese === patient.id}
+                            title="Enviar anamnese por email e WhatsApp"
+                          >
+                            {sendingAnamnese === patient.id ? (
+                              <>
+                                <Loader2 size={16} className="spinning" style={{ animation: 'spin 1s linear infinite' }} />
+                                <span>Enviando...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Send size={16} />
+                                <span>Email e WhatsApp</span>
+                              </>
+                            )}
+                          </button>
+                        )}
+                        {anamneseStatus[patient.id] !== 'preenchida' && (
+                          <button
+                            className={`action-btn-table copy ${copySuccess === patient.id ? 'success' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleCopyAnamneseLink(patient.id);
+                            }}
+                            title="Copiar link da anamnese inicial"
+                          >
+                            <Copy size={16} />
+                            <span>Copiar Link</span>
+                          </button>
+                        )}
                         <Link
                           href={`/pacientes/detalhes/?id=${patient.id}`}
                           className="action-btn-table details"
@@ -1132,6 +1156,7 @@ export default function PatientsPage() {
           </div>
         </div>
       )}
+      <TutorialPopup steps={PACIENTES_STEPS} pageKey="pacientes" showWelcome={false} />
     </div>
   );
 }

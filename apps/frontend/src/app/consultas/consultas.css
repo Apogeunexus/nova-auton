@@ -209,9 +209,11 @@
 /* Header da tabela */
 .table-header {
   display: grid;
-  grid-template-columns: auto 2px auto 2px auto 2px auto 2px auto;
+  /* minmax(0, 1fr) garante que 1fr nunca seja forçado a crescer pelo conteúdo */
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr);
   gap: 0;
-  padding: 10px 23px;
+  /* SEM padding horizontal — mesma largura disponível que as rows */
+  padding: 10px 0;
   background: #FFFFFF;
   border-radius: 3px;
   box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
@@ -220,7 +222,8 @@
 }
 
 .table-header.has-from-col {
-  grid-template-columns: auto 2px auto 2px auto 2px auto 2px auto 2px auto;
+  /* Origem com largura fixa (100px) para não variar entre rows */
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px 100px 2px minmax(0, 1fr);
 }
 
 .table-header-divider {
@@ -241,6 +244,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Impede que conteúdo force crescimento da coluna */
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* Body da tabela */
@@ -251,7 +257,7 @@
 
 .table-row {
   display: grid;
-  grid-template-columns: 1fr 2px 1fr 2px 1fr 2px 1fr 2px 1fr;
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr);
   gap: 0;
   padding: 0;
   border-bottom: none;
@@ -264,7 +270,7 @@
 }
 
 .table-row.has-from-col {
-  grid-template-columns: 1fr 2px 1fr 2px 1fr 2px 1fr 2px auto 2px 1fr;
+  grid-template-columns: minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px minmax(0, 1fr) 2px 100px 2px minmax(0, 1fr);
 }
 
 .table-row-divider {
@@ -308,18 +314,21 @@
   font-size: 14px;
   color: #374151;
   padding: 0 20px;
+  /* Impede que conteúdo force crescimento da coluna */
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* Célula do paciente */
 .patient-cell {
   padding: 0 19px !important;
-  min-width: 350px;
-  flex: 2;
+  min-width: 0 !important;
   max-width: none;
   text-align: left !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
+  overflow: hidden !important;
 }
 
 /* Sobrescrever qualquer classe do Tailwind que possa estar causando centralização */
@@ -453,11 +462,13 @@
   color: #000000;
   line-height: 1.3;
   margin: 0;
-  word-wrap: break-word;
-  hyphens: auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: left !important;
   align-self: center !important;
   width: 100% !important;
+  min-width: 0;
 }
 
 .patient-description {
@@ -490,11 +501,13 @@
   font-size: 14px;
   color: #6b7280;
   font-weight: 500;
+  justify-content: center;
 }
 
 /* Célula do tipo */
 .type-cell {
   padding: 0;
+  justify-content: center;
 }
 
 .consultation-type {
@@ -515,16 +528,33 @@
 /* Célula do status */
 .status-cell {
   padding: 0;
+  justify-content: center;
 }
 
 /* Status badges: usar StatusBadge.css como fonte única */
 
+/* Célula e header de médico (admin-only) */
+.doctor-cell {
+  padding: 0 16px;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  text-align: center;
+}
+
+.doctor-cell span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  max-width: 100%;
+}
+
 /* Célula e tags de origem (from) */
 .from-cell {
   padding: 0;
-  display: flex;
   justify-content: center;
-  align-items: center;
 }
 
 .from-badge {
@@ -2490,6 +2520,7 @@
 }
 
 .ai-button {
+  display: none !important;
   background: linear-gradient(135deg, rgba(27, 66, 102, 0.3) 0%, rgba(27, 66, 102, 0.5) 100%);
   border: 1px solid rgba(27, 66, 102, 0.4);
   color: #1B4266;
@@ -6065,16 +6096,57 @@
 }
 
 /* ===== BOTÕES DE AÇÃO (EDITAR/EXCLUIR) ===== */
-.actions-cell {
+
+.action-buttons {
   display: flex;
+  gap: 2px;
   align-items: center;
   justify-content: center;
 }
 
-.action-buttons {
+/* Botoes estilo tabela (igual pacientes) */
+.action-btn-table {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
   align-items: center;
+  gap: 2px;
+  padding: 4px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  min-width: 44px;
+}
+
+.action-btn-table.email { color: #3b82f6; }
+.action-btn-table.copy { color: #22c55e; }
+.action-btn-table.edit { color: #3b82f6; }
+.action-btn-table.delete { color: #ef4444; }
+
+.action-btn-table:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.dark .action-btn-table:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.action-btn-table span {
+  font-size: 9px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.action-btn-table svg {
+  width: 14px;
+  height: 14px;
+}
+
+.action-btn-table:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .action-button {

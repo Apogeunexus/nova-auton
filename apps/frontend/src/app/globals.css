@@ -36,6 +36,61 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+/* ── Portal Overlay & Modal (rendered on document.body) ── */
+.portal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, .6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2147483647;
+  padding: 2rem;
+  box-sizing: border-box;
+  animation: portalFadeIn .2s ease forwards;
+}
+
+.portal-modal {
+  background: var(--card-bg, #fff);
+  border-radius: 1rem;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .25);
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  animation: portalScaleIn .25s cubic-bezier(.4,0,.2,1) forwards;
+}
+
+@keyframes portalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes portalScaleIn {
+  from { opacity: 0; transform: scale(.96) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Antropometria icon (shared) ── */
+.antro-header-icon {
+  border-radius: .75rem;
+  background: rgba(30, 58, 95, .08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-color);
+  flex-shrink: 0;
+}
+
+.dark .antro-header-icon {
+  background: transparent;
+  color: #93c5fd;
+}
+
 /* CSS Variables for Theme Colors */
 :root {
   /* Light Mode - Tema azul */
@@ -196,10 +251,10 @@ html.tutorial-active body {
   overflow: visible;
 }
 
-.nav { 
-  display: flex; 
-  flex-direction: column; 
-  gap: 24px; 
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   align-items: center;
   width: 100%;
   padding: 0;
@@ -208,7 +263,7 @@ html.tutorial-active body {
 
 .sidebar.expanded .nav {
   align-items: stretch;
-  gap: 6px;
+  gap: 2px;
 }
 
 /* Estado compacto da sidebar */
@@ -348,6 +403,43 @@ html.tutorial-active body {
 /* Dark mode nav labels - mantém design do Figma */
 .dark .nav-label {
   color: #CCCCCC !important;
+}
+
+/* Section label (ex: "2.0") — visível apenas quando sidebar expandida */
+.nav-section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.35);
+  padding: 2px 0;
+  text-align: center;
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.sidebar.expanded .nav-section-label {
+  opacity: 1;
+  height: auto;
+  padding: 4px 12px 2px;
+  text-align: left;
+  color: rgba(100,100,100,.6);
+}
+
+.dark .sidebar.expanded .nav-section-label {
+  color: rgba(200,200,200,.35);
+}
+
+/* Divider oculto quando sidebar colapsada */
+.nav-divider {
+  transition: opacity 0.3s ease;
+}
+
+.sidebar:not(.expanded) .nav-divider {
+  opacity: 0.3;
+  margin: 4px 12px !important;
 }
 
 .dark .sidebar.expanded .nav-label {
@@ -813,7 +905,7 @@ html.tutorial-active body {
   max-width: 100vw;
   box-sizing: border-box;
   z-index: 1000; /* Z-index alto mas menor que o dropdown */
-  overflow-x: hidden;
+  overflow: visible;
 }
 
 .dark .header {
@@ -3362,4 +3454,23 @@ html.tutorial-active body {
 .dark .audio-level-indicator .level-bar.speaking {
   background: #2d6293 !important;
   box-shadow: 0 0 8px rgba(45, 98, 147, 0.4) !important;
+}
+
+/* Rede de Apoio - Header notification pulse */
+@keyframes rede-apoio-header-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); }
+}
+
+/* Rede de Apoio - Header hover dropdown */
+.rede-apoio-header-wrapper:hover .rede-apoio-header-dropdown {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: translateY(0) !important;
+}
+
+/* Unpublished changes badge pulse */
+@keyframes unpublished-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 0 rgba(245,158,11,.4); }
+  50% { box-shadow: 0 0 0 2px #fff, 0 0 0 6px rgba(245,158,11,0); }
 }

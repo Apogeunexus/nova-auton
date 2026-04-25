@@ -1,0 +1,1262 @@
+/* =====================================================
+   CONSULTAS 2.0 — Details View
+   ===================================================== */
+
+@keyframes c2d-fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Page ─────────────────────────────────────────── */
+.c2d-page {
+  width: 100%;
+  max-width: 100%;
+  padding: 1.5rem 1.5rem 3rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  animation: c2d-fadeUp .4s ease forwards;
+}
+
+/* ── Back Link ────────────────────────────────────── */
+.c2d-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c2-primary);
+  font-weight: 600;
+  font-size: .875rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .2s;
+  margin-bottom: 1.25rem;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.c2d-back:hover { color: var(--c2-primary-hover); }
+.dark .c2d-back { color: #93c5fd; }
+.dark .c2d-back:hover { color: #bfdbfe; }
+
+/* ── Consultation Header Card ─────────────────────── */
+.c2d-header {
+  position: relative;
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  border-radius: var(--c2-radius);
+  padding: 1.25rem 1.5rem;
+  /* extra bottom margin reserves vertical space for hanging tabs */
+  margin-bottom: 3.25rem;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .2s ease;
+  animation: c2d-fadeUp .45s ease forwards;
+}
+
+.c2d-header:hover { border-color: var(--c2-primary); }
+.c2d-header:focus-visible {
+  outline: none;
+  border-color: var(--c2-primary);
+  box-shadow: 0 0 0 3px rgba(30, 58, 95, .15);
+}
+
+/* Right-side cluster: status badge + chevron */
+.c2d-header-right {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.c2d-header-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--c2-text-muted);
+  background: rgba(30, 58, 95, .05);
+  transition: transform .35s cubic-bezier(.4, 0, .2, 1),
+              background .2s ease, color .2s ease;
+}
+
+.c2d-header:hover .c2d-header-chevron {
+  background: rgba(30, 58, 95, .1);
+  color: var(--c2-primary);
+}
+
+.c2d-header.open .c2d-header-chevron {
+  transform: rotate(180deg);
+  background: var(--c2-primary);
+  color: #fff;
+}
+
+.dark .c2d-header-chevron { background: rgba(147,197,253,.1); }
+.dark .c2d-header.open .c2d-header-chevron { background: #93c5fd; color: #0a0a0a; }
+
+.c2d-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.c2d-header-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.c2d-header-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.c2d-header-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c2-primary);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 50%;
+}
+
+.c2d-patient-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--c2-text);
+  margin: 0 0 4px;
+  letter-spacing: -.3px;
+}
+
+.c2d-meta {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: .8125rem;
+  color: var(--c2-text-muted);
+  flex-wrap: wrap;
+}
+
+.c2d-meta-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--c2-border);
+}
+
+/* ── Patient Info Grid (inside header) ──────────── */
+/* Hidden by default — only reveals when the header card is hovered.
+   We animate max-height + margin + opacity to keep the motion smooth. */
+.c2d-patient-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .75rem;
+  max-height: 0;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 1px solid transparent;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height .4s cubic-bezier(.4, 0, .2, 1),
+              margin-top   .4s cubic-bezier(.4, 0, .2, 1),
+              padding-top  .4s cubic-bezier(.4, 0, .2, 1),
+              opacity      .25s ease .1s,
+              border-color .3s ease;
+}
+
+.c2d-header.open .c2d-patient-grid {
+  max-height: 240px;           /* tall enough for the 3-col grid */
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top-color: var(--c2-border);
+  opacity: 1;
+}
+
+/* The patient cells themselves shouldn't inherit the header's pointer
+   cursor — they're passive content, not a secondary click target. */
+.c2d-patient-cell { cursor: default; }
+
+@media (max-width: 1024px) {
+  .c2d-header.open .c2d-patient-grid { max-height: 360px; }
+}
+@media (max-width: 768px) {
+  .c2d-header.open .c2d-patient-grid { max-height: 560px; }
+}
+
+.c2d-patient-cell {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem .875rem;
+  background: rgba(30, 58, 95, .04);
+  border: 1px solid var(--c2-border);
+  border-radius: .625rem;
+  transition: background .2s ease, border-color .2s ease;
+}
+
+.c2d-patient-cell:hover {
+  background: rgba(30, 58, 95, .07);
+  border-color: var(--c2-primary);
+}
+
+.c2d-patient-cell-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: .5rem;
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c2-primary);
+  flex-shrink: 0;
+}
+
+.dark .c2d-patient-cell-icon { color: #93c5fd; }
+
+.c2d-patient-cell-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.c2d-patient-cell-label {
+  font-size: .6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--c2-text-muted);
+  margin-bottom: 2px;
+}
+
+.c2d-patient-cell-value {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--c2-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Info Tabs (hang from bottom of header) ──────── */
+.c2d-tabs {
+  position: absolute;
+  left: 1.5rem;
+  bottom: -1px;                 /* sit flush against header bottom border */
+  transform: translateY(100%);  /* hang outside */
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  z-index: 2;
+}
+
+.c2d-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;           /* center content horizontally */
+  justify-content: flex-start;   /* anchor label at the top so it doesn't reflow */
+  text-align: center;
+  padding: .5rem .875rem;
+  min-width: 130px;
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  border-top: none;              /* merge visually with header */
+  border-radius: 0 0 .75rem .75rem;
+  cursor: default;
+  overflow: hidden;
+  /* only transition properties that DON'T affect layout height */
+  transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+
+.c2d-tab:hover {
+  background: var(--c2-bg, rgba(30,58,95,.04));
+  border-color: var(--c2-primary);
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
+}
+
+/* Top row — icon + label, always visible and centered */
+.c2d-tab-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+
+.c2d-tab-icon {
+  display: inline-flex;
+  color: var(--c2-primary);
+}
+
+.dark .c2d-tab-icon { color: #93c5fd; }
+
+.c2d-tab-label {
+  font-size: .6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: var(--c2-text-muted);
+  white-space: nowrap;
+  transition: color .3s ease;
+}
+
+.c2d-tab:hover .c2d-tab-label { color: var(--c2-text); }
+
+/* Value — hidden inside the tab, expands smoothly on hover.
+   We animate ONLY the wrapper's max-height and opacity; the inner
+   content never reflows, so the top row stays perfectly anchored. */
+.c2d-tab-value {
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--c2-text);
+  white-space: nowrap;
+  text-align: center;
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  /* keep margin-top in the flow so expansion is one smooth dimension */
+  margin-top: 0;
+  transition: max-height .35s cubic-bezier(.4, 0, .2, 1),
+              opacity   .25s ease .05s,
+              margin-top .35s cubic-bezier(.4, 0, .2, 1);
+}
+
+.c2d-tab:hover .c2d-tab-value {
+  max-height: 28px;
+  opacity: 1;
+  margin-top: .4rem;
+}
+
+/* ── Section Cards Grid ───────────────────────────── */
+.c2d-sections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: .75rem;
+}
+
+.c2d-section-card {
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  border-radius: var(--c2-radius);
+  padding: 1.5rem;
+  cursor: pointer;
+  transition: all .3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.c2d-section-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,.08);
+  border-color: var(--c2-primary);
+}
+
+.c2d-section-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c2d-section-title {
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--c2-text);
+}
+
+.c2d-section-desc {
+  font-size: .75rem;
+  color: var(--c2-text-muted);
+}
+
+/* Musecare-inspired colored backgrounds for section cards */
+.c2d-section-card[data-section="anamnese"] .c2d-section-icon { background: rgba(231,194,212,.3); color: #c06090; }
+.c2d-section-card[data-section="diagnostico"] .c2d-section-icon { background: rgba(163,218,194,.3); color: #2d8b60; }
+.c2d-section-card[data-section="solucoes"] .c2d-section-icon { background: rgba(146,189,246,.3); color: #3b6ec4; }
+.c2d-section-card[data-section="exames"] .c2d-section-icon { background: rgba(240,218,105,.3); color: #b8960c; }
+.c2d-section-card[data-section="evolucao"] .c2d-section-icon { background: rgba(37,43,97,.1); color: #252B61; }
+
+/* ── Step-by-Step Workflow ─────────────────────────── */
+.c2d-steps {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* Flow step card — substitui inline styles p/ suportar dark mode */
+.c2d-flow-step {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  border-radius: .75rem;
+  cursor: pointer;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
+  position: relative;
+  overflow: hidden;
+}
+.c2d-flow-step:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .08);
+}
+.dark .c2d-flow-step:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+
+.c2d-flow-step.is-active {
+  background: #1e3a5f;
+  border-color: #1e3a5f;
+}
+.c2d-flow-step.is-active:hover {
+  box-shadow: 0 8px 28px rgba(30, 58, 95, .35);
+}
+.dark .c2d-flow-step.is-active {
+  background: #1e3a5f;
+  border-color: rgba(255, 255, 255, .08);
+}
+.dark .c2d-flow-step.is-active:hover {
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .6);
+}
+
+.c2d-flow-step.is-locked {
+  cursor: default;
+  opacity: .65;
+}
+.c2d-flow-step.is-locked:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Step number circle */
+.c2d-flow-step__num {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--c2-bg);
+  color: var(--c2-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9375rem;
+  font-weight: 700;
+}
+.c2d-flow-step.is-active .c2d-flow-step__num {
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+}
+.c2d-flow-step.is-done .c2d-flow-step__num {
+  background: rgba(34, 197, 94, .14);
+  color: #16a34a;
+}
+.c2d-flow-step.is-locked .c2d-flow-step__num {
+  border: 1.5px dashed var(--c2-border);
+  background: transparent;
+}
+
+/* Textual body */
+.c2d-flow-step__body {
+  flex: 1;
+  min-width: 0;
+}
+.c2d-flow-step__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--c2-text);
+  margin-bottom: 3px;
+  letter-spacing: -.2px;
+}
+.c2d-flow-step__desc {
+  font-size: .8125rem;
+  color: var(--c2-text-muted);
+}
+.c2d-flow-step.is-active .c2d-flow-step__title { color: #fff; }
+.c2d-flow-step.is-active .c2d-flow-step__desc { color: rgba(255, 255, 255, .75); }
+
+.c2d-flow-step__cta {
+  font-size: .75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .92);
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.c2d-flow-step__cta--done {
+  color: var(--c2-text-muted);
+  font-weight: 500;
+}
+
+/* Status indicator (right side) */
+.c2d-flow-step__status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+}
+.c2d-flow-step__status-done { color: #16a34a; }
+.c2d-flow-step__status-pill {
+  font-size: .6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .8px;
+  color: #fff;
+  background: rgba(255, 255, 255, .2);
+  padding: 4px 10px;
+  border-radius: 100px;
+}
+.c2d-flow-step__status-lock {
+  color: var(--c2-text-muted);
+  opacity: .6;
+}
+
+/* Connector between steps */
+.c2d-flow-connector {
+  width: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.c2d-flow-connector__line {
+  width: 16px;
+  height: 2px;
+  background: var(--c2-border);
+}
+.c2d-flow-connector__line.is-done { background: #16a34a; }
+
+/* ── Modal aviso anamnese não preenchida (portal em body) ─ */
+.c2d-anam-warn-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, .5);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10100;
+  padding: 24px;
+  animation: c2d-fadeUp .2s ease;
+}
+.c2d-anam-warn {
+  width: 100%;
+  max-width: 460px;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, .06);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+  overflow: hidden;
+  color: #0f172a;
+}
+.c2d-anam-warn__body {
+  padding: 24px 24px 20px;
+  text-align: center;
+}
+.c2d-anam-warn__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  background: rgba(245, 158, 11, .1);
+  color: #d97706;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.c2d-anam-warn__title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.3;
+}
+.c2d-anam-warn__desc {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+  line-height: 1.55;
+  max-width: 380px;
+  margin-inline: auto;
+}
+.c2d-anam-warn__desc strong {
+  color: #334155;
+  font-weight: 600;
+}
+.c2d-anam-warn__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 24px 20px;
+}
+.c2d-anam-warn__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+.c2d-anam-warn__btn:disabled { cursor: default; opacity: .75; }
+.c2d-anam-warn__btn--primary {
+  background: #d97706;
+  color: #fff;
+}
+.c2d-anam-warn__btn--primary:not(:disabled):hover {
+  background: #b45309;
+  transform: translateY(-1px);
+}
+.c2d-anam-warn__btn--secondary {
+  background: #fff;
+  color: #d97706;
+  border-color: rgba(217, 119, 6, .35);
+}
+.c2d-anam-warn__btn--secondary:not(:disabled):hover {
+  background: rgba(245, 158, 11, .08);
+  border-color: #d97706;
+}
+.c2d-anam-warn__btn--ghost {
+  background: transparent;
+  color: #64748b;
+  border-color: #e5e7eb;
+}
+.c2d-anam-warn__btn--ghost:hover {
+  background: #f8fafc;
+  color: #334155;
+}
+
+/* Dark mode — aplica-se via .dark no <html> (cascata alcança o portal) */
+.dark .c2d-anam-warn {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, .08);
+  color: #f0eff4;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .6);
+}
+.dark .c2d-anam-warn__icon {
+  background: rgba(251, 191, 36, .18);
+  color: #fbbf24;
+}
+.dark .c2d-anam-warn__title { color: #f0eff4; }
+.dark .c2d-anam-warn__desc { color: #8898ab; }
+.dark .c2d-anam-warn__desc strong { color: #cbd3e1; }
+.dark .c2d-anam-warn__btn--primary {
+  background: #f59e0b;
+  color: #0a0a0a;
+}
+.dark .c2d-anam-warn__btn--primary:not(:disabled):hover {
+  background: #fbbf24;
+}
+.dark .c2d-anam-warn__btn--secondary {
+  background: transparent;
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, .35);
+}
+.dark .c2d-anam-warn__btn--secondary:not(:disabled):hover {
+  background: rgba(251, 191, 36, .1);
+  border-color: #fbbf24;
+}
+.dark .c2d-anam-warn__btn--ghost {
+  color: #8898ab;
+  border-color: rgba(255, 255, 255, .12);
+}
+.dark .c2d-anam-warn__btn--ghost:hover {
+  background: rgba(255, 255, 255, .04);
+  color: #cbd3e1;
+}
+
+/* ── Back to top floating button (portaled to body) ─ */
+.c2d-back-to-top {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 100px;
+  background: #ffffff;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .12);
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+  z-index: 9990;
+  font-family: inherit;
+}
+.c2d-back-to-top:hover {
+  color: #1e3a5f;
+  border-color: #1e3a5f;
+}
+.dark .c2d-back-to-top {
+  background: #14202c;
+  border-color: rgba(255, 255, 255, .12);
+  color: #cbd3e1;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .5);
+}
+.dark .c2d-back-to-top:hover {
+  color: #93c5fd;
+  border-color: #93c5fd;
+  background: #182838;
+}
+
+/* ── "Ver detalhes do paciente" link ───────────────── */
+.c2d-view-patient-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: .4rem .75rem;
+  border: 1px solid var(--c2-border);
+  border-radius: 100px;
+  background: var(--c2-surface);
+  color: var(--c2-primary);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.c2d-view-patient-link:hover {
+  background: rgba(30, 58, 95, .06);
+  border-color: var(--c2-primary);
+}
+.dark .c2d-view-patient-link { color: #93c5fd; }
+.dark .c2d-view-patient-link:hover {
+  background: rgba(147, 197, 253, .08);
+  border-color: #93c5fd;
+}
+
+/* ── Tool Cards ───────────────────────────────────── */
+.c2d-tool-card {
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  border-radius: var(--c2-radius);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  transition: all .3s ease;
+}
+
+.c2d-tool-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.06);
+  border-color: var(--c2-primary);
+}
+
+.c2d-tool-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: .75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Variantes dos ícones das ferramentas — cores por contexto claro/escuro */
+.c2d-tool-icon--exames {
+  background: rgba(240, 218, 105, .3);
+  color: #b8960c;
+}
+.c2d-tool-icon--evolucao {
+  background: rgba(37, 43, 97, .1);
+  color: #252B61;
+}
+.dark .c2d-tool-icon--exames {
+  background: rgba(240, 218, 105, .2);
+  color: #fde68a;
+}
+.dark .c2d-tool-icon--evolucao {
+  background: rgba(147, 197, 253, .16);
+  color: #93c5fd;
+}
+
+.c2d-tool-label {
+  font-size: .9375rem;
+  font-weight: 600;
+  color: var(--c2-text);
+  margin-bottom: 2px;
+}
+
+.c2d-tool-desc {
+  font-size: .75rem;
+  color: var(--c2-text-muted);
+}
+
+/* ── Active Section Content ───────────────────────── */
+.c2d-section-content {
+  padding-top: 1.25rem;
+  animation: c2d-fadeUp .35s ease forwards;
+}
+
+.c2d-section-header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: 1rem;
+}
+
+.c2d-section-name {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--c2-text);
+  margin: 0;
+}
+
+.c2d-section-actions {
+  margin-left: auto;
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+}
+
+/* ── Anchor tabs (Análise subsections) — carrossel ─ */
+.c2d-anchor-carousel {
+  position: sticky;
+  top: .5rem;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  border-radius: .625rem;
+  margin-bottom: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+  overflow: hidden;
+}
+
+.c2d-anchor-nav {
+  flex-shrink: 0;
+  width: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--c2-surface);
+  color: var(--c2-text-muted);
+  cursor: pointer;
+  transition: color .15s ease, background .15s ease, opacity .15s ease;
+  z-index: 2;
+}
+.c2d-anchor-nav:first-child { border-right: 1px solid var(--c2-border); }
+.c2d-anchor-nav:last-child { border-left: 1px solid var(--c2-border); }
+.c2d-anchor-nav:not(:disabled):hover {
+  color: var(--c2-primary);
+  background: var(--c2-bg);
+}
+.c2d-anchor-nav:disabled {
+  opacity: .25;
+  cursor: not-allowed;
+}
+
+.c2d-anchor-track {
+  flex: 1 1 0;
+  min-width: 0; /* permite que o flex item encolha abaixo do min-content para ativar overflow-x */
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.c2d-anchor-track::-webkit-scrollbar { display: none; }
+
+.c2d-anchor-tab {
+  /* grow=1 → tabs dividem o espaço disponível quando cabem todas.
+     shrink=0 → não encolhem abaixo do tamanho do conteúdo (ativa scroll se overflow).
+     basis=auto → base no conteúdo natural (padding + texto). */
+  flex: 1 0 auto;
+  padding: .75rem 1.25rem;
+  border: 0;
+  border-right: 1px solid var(--c2-border);
+  background: transparent;
+  color: var(--c2-text-muted);
+  font-size: .8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .18s ease, background .18s ease;
+  text-align: center;
+}
+.c2d-anchor-tab:last-child { border-right: 0; }
+.c2d-anchor-tab:hover {
+  color: var(--c2-text);
+  background: rgba(0, 0, 0, .03);
+}
+.c2d-anchor-tab.is-active {
+  color: var(--c2-primary);
+  background: rgba(30, 58, 95, .08);
+  font-weight: 600;
+}
+.dark .c2d-anchor-tab:hover { background: rgba(255, 255, 255, .04); }
+.dark .c2d-anchor-tab.is-active {
+  background: rgba(147, 197, 253, .12);
+  color: #93c5fd;
+}
+
+/* ── Exames — file list ──────────────────────────── */
+.c2d-exam-row {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .875rem 1.25rem;
+  background: var(--c2-surface);
+  border: 1px solid var(--c2-border);
+  border-radius: var(--c2-radius);
+  transition: border-color .2s ease;
+}
+
+.c2d-exam-row:hover { border-color: var(--c2-primary); }
+
+.c2d-exam-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: .5rem;
+  background: rgba(30, 58, 95, .06);
+  color: var(--c2-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dark .c2d-exam-icon { background: rgba(147,197,253,.1); color: #93c5fd; }
+
+.c2d-exam-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.c2d-exam-name {
+  font-size: .8125rem;
+  font-weight: 600;
+  color: var(--c2-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c2d-exam-meta {
+  font-size: .75rem;
+  color: var(--c2-text-muted);
+}
+
+.c2d-exam-actions {
+  display: flex;
+  gap: .375rem;
+  flex-shrink: 0;
+}
+
+.c2d-exam-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: 1.5rem;
+  border: 2px dashed var(--c2-border);
+  border-radius: var(--c2-radius);
+  color: var(--c2-text-muted);
+  font-size: .8125rem;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+/* ── Responsive ───────────────────────────────────── */
+@media (max-width: 1024px) {
+  .c2d-patient-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  .c2d-page { padding: 1rem 1rem 2rem; }
+  .c2d-sections-grid { grid-template-columns: repeat(2, 1fr); }
+  .c2d-header-top { flex-direction: column; align-items: flex-start; }
+  .c2d-tabs { left: 1rem; gap: .375rem; }
+  .c2d-tab { padding: .4rem .625rem; }
+  .c2d-tab-label { font-size: .625rem; }
+  .c2d-patient-grid { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Dark mode overrides para modais portalizados (fora de .c2d-page)
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Redefine tokens --c2-* no escopo do modal para que inline styles usando
+   var(--c2-*) peguem valores dark automaticamente. !important nas
+   propriedades "hard-coded" (hex) que não usam tokens. */
+.dark .c2d-share-modal,
+.dark .c2d-rede-modal {
+  --c2-surface: #14202c;
+  --c2-bg: #0e1724;
+  --c2-border: rgba(255, 255, 255, .08);
+  --c2-text: #f0eff4;
+  --c2-text-muted: #8898ab;
+  --c2-primary: #93c5fd;
+  --c2-primary-hover: #bfdbfe;
+  background: #14202c !important;
+  color: #f0eff4 !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+}
+
+/* ── Share Community Modal ─────────────────────────── */
+.dark .c2d-share-modal__header {
+  border-bottom-color: rgba(255, 255, 255, .08) !important;
+}
+.dark .c2d-share-modal__title { color: #f0eff4 !important; }
+.dark .c2d-share-modal__subtitle { color: #8898ab !important; }
+.dark .c2d-share-modal__close { color: #8898ab !important; }
+.dark .c2d-share-modal__close:hover {
+  background: rgba(255, 255, 255, .06) !important;
+  color: #cbd3e1 !important;
+}
+
+.dark .c2d-share-modal__banner {
+  background: rgba(147, 197, 253, .1) !important;
+  border-color: rgba(147, 197, 253, .25) !important;
+  color: #93c5fd !important;
+}
+.dark .c2d-share-modal__banner strong { color: #bfdbfe; }
+
+.dark .c2d-share-modal__anon {
+  background: rgba(255, 255, 255, .04) !important;
+  color: #cbd3e1 !important;
+}
+
+.dark .c2d-share-modal__group {
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+.dark .c2d-share-modal__group-header {
+  background: rgba(255, 255, 255, .03) !important;
+  border-bottom-color: rgba(255, 255, 255, .08) !important;
+}
+.dark .c2d-share-modal__group-header.is-selected {
+  background: rgba(147, 197, 253, .1) !important;
+}
+.dark .c2d-share-modal__group-title { color: #f0eff4 !important; }
+.dark .c2d-share-modal__group-count { color: #8898ab !important; }
+.dark .c2d-share-modal__section-row {
+  border-bottom-color: rgba(255, 255, 255, .06) !important;
+}
+
+/* SectionCheckbox — já usa var(--c2-*), apenas reforça estado ativo */
+.dark .c2d-share-modal__check {
+  border-color: rgba(255, 255, 255, .1) !important;
+  background: transparent !important;
+}
+.dark .c2d-share-modal__check.is-checked {
+  border-color: #93c5fd !important;
+  background: rgba(147, 197, 253, .08) !important;
+}
+
+.dark .c2d-share-modal__label { color: #cbd3e1 !important; }
+.dark .c2d-share-modal__input {
+  background: #182838 !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+  color: #f0eff4 !important;
+}
+.dark .c2d-share-modal__input::placeholder { color: #64748b; }
+.dark .c2d-share-modal__input:focus {
+  border-color: #93c5fd !important;
+}
+
+.dark .c2d-share-modal__footer {
+  background: rgba(255, 255, 255, .02) !important;
+  border-top-color: rgba(255, 255, 255, .08) !important;
+}
+
+/* Preview Card (step 3) */
+.dark .c2d-share-modal__preview {
+  background: #14202c !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4) !important;
+}
+.dark .c2d-share-modal__preview-badge {
+  background: rgba(147, 197, 253, .1) !important;
+  border-bottom-color: rgba(255, 255, 255, .08) !important;
+  color: #93c5fd !important;
+}
+.dark .c2d-share-modal__preview-hr {
+  border-top-color: rgba(255, 255, 255, .08) !important;
+}
+.dark .c2d-share-modal__preview-tag {
+  background: rgba(147, 197, 253, .12) !important;
+  color: #93c5fd !important;
+}
+.dark .c2d-share-modal__preview-stats {
+  border-top-color: rgba(255, 255, 255, .06) !important;
+}
+
+/* Step indicator */
+.dark .c2d-share-modal__step-dot.is-idle {
+  background: rgba(255, 255, 255, .08) !important;
+  color: #64748b !important;
+}
+.dark .c2d-share-modal__step-dot.is-active {
+  background: #93c5fd !important;
+  color: #0a0a0a !important;
+}
+.dark .c2d-share-modal__step-label.is-idle { color: #64748b !important; }
+.dark .c2d-share-modal__step-label.is-active { color: #93c5fd !important; }
+.dark .c2d-share-modal__step-bar {
+  background: rgba(255, 255, 255, .08) !important;
+}
+.dark .c2d-share-modal__step-bar.is-done {
+  background: #16a34a !important;
+}
+
+/* ── Rede de Apoio Modal ───────────────────────────── */
+/* Usa principalmente var(--c2-*) que já remapeamos acima. Ajusta backgrounds
+   auxiliares que não passam pelos tokens. */
+.dark .c2d-rede-modal input,
+.dark .c2d-rede-modal textarea {
+  background: #182838 !important;
+  border-color: rgba(255, 255, 255, .12) !important;
+  color: #f0eff4 !important;
+}
+.dark .c2d-rede-modal input::placeholder,
+.dark .c2d-rede-modal textarea::placeholder { color: #64748b; }
+
+/* Cards (especialidade / profissional) — fundo navy, hover com lift sutil */
+.dark .c2d-rede-modal__card {
+  background: #14202c !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+.dark .c2d-rede-modal__card:hover {
+  background: #182838 !important;
+  border-color: rgba(147, 197, 253, .3) !important;
+}
+
+/* Resumo do profissional (step 3) — usa espColor.bg inline (tinta clara),
+   sobrescrevemos para navy translúcido no dark mantendo o hue */
+.dark .c2d-rede-modal__summary {
+  background: rgba(147, 197, 253, .08) !important;
+  border: 1px solid rgba(147, 197, 253, .2) !important;
+}
+
+/* Preço — destacado em verde para alto contraste no dark (espColor.text
+   das cores de especialidade somem sobre o navy) */
+.dark .c2d-rede-modal__price {
+  color: #4ade80 !important;
+  font-weight: 700 !important;
+  letter-spacing: -.01em;
+}
+
+/* ── Radio cards: quem arca com os custos (step 3) ─ */
+.c2d-rede-modal__payer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .5rem;
+}
+.c2d-rede-modal__payer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  padding: .75rem .875rem;
+  border: 1.5px solid var(--c2-border, #e5e7eb);
+  border-radius: .625rem;
+  background: var(--c2-surface, #fff);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+  font-family: inherit;
+}
+.c2d-rede-modal__payer:hover {
+  border-color: var(--c2-primary, #1e3a5f);
+  transform: translateY(-1px);
+}
+.c2d-rede-modal__payer.is-selected {
+  border-color: var(--c2-primary, #1e3a5f);
+  background: rgba(30, 58, 95, .05);
+}
+.c2d-rede-modal__payer-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: .5rem;
+  background: rgba(30, 58, 95, .08);
+  color: var(--c2-primary, #1e3a5f);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.c2d-rede-modal__payer-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.c2d-rede-modal__payer-title {
+  font-size: .8125rem;
+  font-weight: 700;
+  color: var(--c2-text, #1e293b);
+  line-height: 1.2;
+}
+.c2d-rede-modal__payer-desc {
+  font-size: .6875rem;
+  color: var(--c2-text-muted, #64748b);
+  line-height: 1.3;
+}
+.c2d-rede-modal__payer-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--c2-primary, #1e3a5f);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Dark mode overrides */
+.dark .c2d-rede-modal__payer {
+  background: #14202c !important;
+  border-color: rgba(255, 255, 255, .1) !important;
+}
+.dark .c2d-rede-modal__payer:hover {
+  border-color: #93c5fd !important;
+  background: #182838 !important;
+}
+.dark .c2d-rede-modal__payer.is-selected {
+  border-color: #93c5fd !important;
+  background: rgba(147, 197, 253, .1) !important;
+}
+.dark .c2d-rede-modal__payer-icon {
+  background: rgba(147, 197, 253, .14) !important;
+  color: #93c5fd !important;
+}
+.dark .c2d-rede-modal__payer-check {
+  background: #93c5fd !important;
+  color: #0a0a0a !important;
+}

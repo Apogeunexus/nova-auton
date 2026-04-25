@@ -18,7 +18,9 @@ import './webrtc-styles.css';
 
 import { getPatientNameById, supabase } from '@/lib/supabase';
 import { gatewayClient } from '@/lib/gatewayClient';
-import { Video, Mic, CheckCircle, Copy, Check, Brain, Sparkles, ChevronDown, ChevronUp, MoreVertical, Minimize2, Maximize2, Circle, Clock, Scale, Ruler, Droplet, User as UserIcon, FileText, ShieldAlert, X } from 'lucide-react';
+import { Video, Mic, CheckCircle, Copy, Check, Brain, Sparkles, ChevronDown, ChevronUp, MoreVertical, Minimize2, Maximize2, Circle, Clock, Scale, Ruler, Droplet, User as UserIcon, FileText, ShieldAlert, X, ClipboardList } from 'lucide-react';
+import { DraggablePanel } from '@/components/shared/DraggablePanel';
+import { QuestionarioContent } from '@/components/shared/QuestionarioContent';
 import Image from 'next/image';
 import { useRecording } from '@/hooks/useRecording';
 import { useAdaptiveQuality, QualityMode } from '@/hooks/useAdaptiveQuality';
@@ -31,6 +33,9 @@ import { DeviceSettings } from './DeviceSettings';
 import { Settings as SettingsIcon } from 'lucide-react';
 import { ExamUploadModal } from '@/components/modals/ExamUploadModal';
 import { UploadedFile } from '@/components/FileUpload';
+import { useMicMonitor } from '@/hooks/useMicMonitor';
+import { useBeforeUnloadProtection } from '@/hooks/useBeforeUnloadProtection';
+import { MicAlertBanner } from '@/components/alerts/MicAlertBanner';
 
 
 
@@ -174,6 +179,10 @@ export function ConsultationRoom({
 
   // ✅ UPLOAD EXAMES: Estado para modal de upload
   const [showExamUploadModal, setShowExamUploadModal] = useState(false);
+  const [showAnamnesePopup, setShowAnamnesePopup] = useState(false);
+  const [showQuestionarioPopup, setShowQuestionarioPopup] = useState(false);
+  const [allAnamneses, setAllAnamneses] = useState<any[]>([]);
+  const [selectedAnamneseIndex, setSelectedAnamneseIndex] = useState(0);
 
   // ✅ GRAVAÇÃO: Estados para controle de gravação da consulta
   const [isRecordingEnabled, setIsRecordingEnabled] = useState(false);
@@ -198,6 +207,10 @@ export function ConsultationRoom({
   // ✅ STATES para VideoPlayer (reativos)
   const [localStreamState, setLocalStreamState] = useState<MediaStream | null>(null);
   const [remoteStreamState, setRemoteStreamState] = useState<MediaStream | null>(null);
+
+  // Mic monitoring and tab protection
+  const { isMicConnected, isSilent } = useMicMonitor(localStreamState, recordingState.isRecording);
+  useBeforeUnloadProtection(recordingState.isRecording || isCallActive);
 
   // ✅ NOVO: Refs para WebRTC
   const localVideoRef = useRef<HTMLVideoElement>(null);
@@ -242,8 +255,19 @@ export function ConsultationRoom({
 
   const hasJoinedRoomRef = useRef<boolean>(false);
 
+  // ✅ CORREÇÃO: Flag que persiste "estava na sala" durante ciclo disconnect→reconnect
+  // hasJoinedRoomRef é resetado no disconnect, mas wasInRoomRef sobrevive para guiar o rejoin
+  const wasInRoomRef = useRef<boolean>(false);
+
   // ✅ NOVO: Contador de tentativas de reconexão (para backoff exponencial)
   const reconnectAttemptsRef = useRef<number>(0);
+
+  // ✅ AUTO-RECORDING: Gravação automática de áudio (audio-only, sem vídeo)
+  const autoRecorderRef = useRef<MediaRecorder | null>(null);
+  const autoRecorderChunksRef = useRef<Blob[]>([]);
+  const autoRecorderContextRef = useRef<AudioContext | null>(null);
+  const autoRecorderDestRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+  const autoRecordingStartedRef = useRef<boolean>(false);
 
   // ✅ PERFECT NEGOTIATION: Refs para evitar "glare" (colisão de ofertas)
   const makingOfferRef = useRef<boolean>(false);
@@ -447,19 +471,30 @@ export function ConsultationRoom({
             setPatientData(patientResponse.patient);
           }
 
-          // Buscar dados do cadastro de anamnese (peso, altura, tipo sanguíneo)
+          // Buscar TODAS as anamneses do paciente (historico)
           try {
-            const anamneseResponse = await gatewayClient.get(`/cadastro-anamnese/${patientId}`);
-            if (anamneseResponse.success) {
-              console.log('✅ ConsultationRoom: Dados da anamnese recebidos:', anamneseResponse.cadastro);
-              console.log('  - peso_atual:', anamneseResponse.cadastro?.peso_atual);
-              console.log('  - altura:', anamneseResponse.cadastro?.altura);
-              console.log('  - idade:', anamneseResponse.cadastro?.idade);
-              console.log('  - tipo_saguineo:', anamneseResponse.cadastro?.tipo_saguineo);
-              setPatientAnamnese(anamneseResponse.cadastro);
+            const { supabase } = await import('@/lib/supabase');
+            const { data: anamneseList } = await supabase
+              .from('a_cadastro_anamnese')
+              .select('*')
+              .eq('paciente_id', patientId)
+              .order('created_at', { ascending: false });
+
+            if (anamneseList && anamneseList.length > 0) {
+              setAllAnamneses(anamneseList);
+              setPatientAnamnese(anamneseList[0]); // mais recente como padrao
+              setSelectedAnamneseIndex(0);
             }
           } catch (err) {
-            console.warn('⚠️ Não foi possível buscar cadastro de anamnese:', err);
+            console.warn('Nao foi possivel buscar anamneses:', err);
+            // Fallback: buscar via API
+            try {
+              const anamneseResponse = await gatewayClient.get(`/cadastro-anamnese/${patientId}`);
+              if (anamneseResponse.success && anamneseResponse.cadastro) {
+                setPatientAnamnese(anamneseResponse.cadastro);
+                setAllAnamneses([anamneseResponse.cadastro]);
+              }
+            } catch {}
           }
         } catch (error) {
           console.error('Erro ao buscar dados do paciente:', error);
@@ -904,7 +939,9 @@ export function ConsultationRoom({
         setupSocketListeners();
 
         // 6. Rejuntar à sala se já estava na sala
-        if (hasJoinedRoom && roomId) {
+        // CORREÇÃO: usar wasInRoomRef (sobrevive ao disconnect) em vez de hasJoinedRoom (closure stale)
+        if (wasInRoomRef.current && roomId) {
+          wasInRoomRef.current = false;
           setPendingAction('rejoin'); // ✅ REACTIVE: usar pendingAction ao invés de setTimeout
         }
       });
@@ -1020,10 +1057,13 @@ export function ConsultationRoom({
 
         setIsConnected(false);
 
-        // ✅ CORREÇÃO: Resetar flags ao desconectar
+        // ✅ CORREÇÃO: Resetar flags ao desconectar, mas preservar wasInRoomRef para reconnect
+        if (hasJoinedRoomRef.current) {
+          wasInRoomRef.current = true; // Lembrar que estávamos na sala antes do disconnect
+        }
         hasJoinedRoomRef.current = false;
         isRejoiningRef.current = false;
-        console.log('🔌 Flags resetados: hasJoinedRoomRef = false, isRejoiningRef = false');
+        console.log(`🔌 Flags resetados: hasJoinedRoomRef = false, isRejoiningRef = false, wasInRoomRef = ${wasInRoomRef.current}`);
 
 
 
@@ -1064,9 +1104,10 @@ export function ConsultationRoom({
 
 
         // ✅ CRÍTICO: Rejuntar à sala após reconexão
-
-        if (roomId && hasJoinedRoom) {
-
+        // CORREÇÃO: Usar wasInRoomRef (persiste durante disconnect→reconnect)
+        // hasJoinedRoomRef é resetado no disconnect, então não serve aqui
+        if (roomId && wasInRoomRef.current) {
+          wasInRoomRef.current = false; // Resetar para evitar rejoin duplicado
           console.log(`🔄 RECONEXÃO: Rejuntando à sala ${roomId} após ${attemptNumber} tentativa(s)`);
 
 
@@ -1713,6 +1754,10 @@ export function ConsultationRoom({
           }
 
         } else {
+
+          // ✅ CORREÇÃO: Resetar flag em caso de erro (estava faltando!)
+          isRejoiningRef.current = false;
+          console.error('❌ Erro ao entrar como host, isRejoiningRef = false');
 
           showError('Erro ao entrar na sala: ' + response.error, 'Erro ao Entrar');
 
@@ -3614,6 +3659,38 @@ export function ConsultationRoom({
 
       console.log('✅ Processo de upload finalizado.');
 
+      // Disparar webhook de exames
+      // Resolver consultation_id: preferir estado local, senão buscar via call_sessions pelo roomId
+      let webhookConsultaId = currentConsultId || null;
+      if (!webhookConsultaId && roomId) {
+        const { data: callSession } = await supabase
+          .from('call_sessions')
+          .select('consultation_id')
+          .eq('room_id', roomId)
+          .maybeSingle();
+        webhookConsultaId = callSession?.consultation_id || null;
+        if (webhookConsultaId) {
+          console.log('🔍 [WEBHOOK] consultation_id resolvido via call_sessions:', webhookConsultaId);
+        }
+      }
+
+      if (webhookConsultaId) {
+        try {
+          const endpoints = getWebhookEndpoints();
+          const headers = getWebhookHeaders();
+          await fetch(endpoints.exames, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ consulta_id: webhookConsultaId })
+          });
+          console.log('✅ [WEBHOOK] Webhook de exames disparado para consulta:', webhookConsultaId);
+        } catch (webhookError) {
+          console.error('⚠️ [WEBHOOK] Erro ao disparar webhook de exames:', webhookError);
+        }
+      } else {
+        console.warn('⚠️ [WEBHOOK] consultation_id não encontrado — webhook não disparado');
+      }
+
     } catch (error: any) {
       // ✅ Tratamento melhor de erros visuais
       // Se for erro de RLS do bucket mas o upload funcionou (pelo array), ignorar
@@ -3692,6 +3769,17 @@ export function ConsultationRoom({
     }
 
 
+
+    // Limpar auto-recording se ainda estiver ativo
+    if (autoRecorderRef.current && autoRecorderRef.current.state !== 'inactive') {
+      autoRecorderRef.current.stop();
+    }
+    if (autoRecorderContextRef.current) {
+      autoRecorderContextRef.current.close().catch(() => {});
+      autoRecorderContextRef.current = null;
+    }
+    autoRecorderDestRef.current = null;
+    autoRecordingStartedRef.current = false;
 
     // Parar streams
 
@@ -4053,6 +4141,242 @@ export function ConsultationRoom({
     setShowEndRoomConfirm(true);
   };
 
+  // ✅ AUTO-RECORDING: Iniciar gravação automática de áudio quando a call fica ativa
+  const startAutoAudioRecording = useCallback(() => {
+    if (autoRecordingStartedRef.current) return;
+    if (userType !== 'doctor') return; // Só o host grava
+
+    const localStream = localStreamRef.current;
+    const remoteStream = remoteStreamRef.current;
+
+    // Precisa de pelo menos um stream com áudio
+    const hasLocalAudio = localStream && localStream.getAudioTracks().length > 0;
+    const hasRemoteAudio = remoteStream && remoteStream.getAudioTracks().length > 0;
+
+    if (!hasLocalAudio && !hasRemoteAudio) {
+      console.log('🎙️ [AUTO-REC] Nenhum stream de áudio disponível, adiando...');
+      return;
+    }
+
+    try {
+      console.log('🎙️ [AUTO-REC] Iniciando gravação automática de áudio...', {
+        hasLocalAudio,
+        hasRemoteAudio
+      });
+
+      // Criar AudioContext para mixar streams
+      const audioContext = new AudioContext();
+      autoRecorderContextRef.current = audioContext;
+
+      const destination = audioContext.createMediaStreamDestination();
+      autoRecorderDestRef.current = destination;
+
+      // Conectar áudio local
+      if (hasLocalAudio) {
+        const localSource = audioContext.createMediaStreamSource(
+          new MediaStream([localStream!.getAudioTracks()[0]])
+        );
+        const localGain = audioContext.createGain();
+        localGain.gain.value = 1.0;
+        localSource.connect(localGain);
+        localGain.connect(destination);
+        console.log('🎙️ [AUTO-REC] Áudio local conectado');
+      }
+
+      // Conectar áudio remoto
+      if (hasRemoteAudio) {
+        const remoteSource = audioContext.createMediaStreamSource(
+          new MediaStream([remoteStream!.getAudioTracks()[0]])
+        );
+        const remoteGain = audioContext.createGain();
+        remoteGain.gain.value = 1.0;
+        remoteSource.connect(remoteGain);
+        remoteGain.connect(destination);
+        console.log('🎙️ [AUTO-REC] Áudio remoto conectado');
+      }
+
+      // Detectar melhor codec de áudio
+      const audioMimeTypes = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/ogg;codecs=opus',
+      ];
+      let selectedMime = '';
+      for (const mime of audioMimeTypes) {
+        if (MediaRecorder.isTypeSupported(mime)) {
+          selectedMime = mime;
+          break;
+        }
+      }
+
+      if (!selectedMime) {
+        console.error('🎙️ [AUTO-REC] Nenhum codec de áudio suportado');
+        return;
+      }
+
+      console.log('🎙️ [AUTO-REC] Codec:', selectedMime);
+
+      autoRecorderChunksRef.current = [];
+      const recorder = new MediaRecorder(destination.stream, {
+        mimeType: selectedMime,
+        audioBitsPerSecond: 128000,
+      });
+
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          autoRecorderChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.start(10000); // Chunks a cada 10s
+      autoRecorderRef.current = recorder;
+      autoRecordingStartedRef.current = true;
+
+      console.log('🎙️ [AUTO-REC] Gravação automática iniciada');
+    } catch (error) {
+      console.error('🎙️ [AUTO-REC] Erro ao iniciar gravação automática:', error);
+    }
+  }, [userType]);
+
+  // ✅ AUTO-RECORDING: Parar e fazer upload do áudio
+  const stopAutoAudioRecording = useCallback(async (): Promise<void> => {
+    if (!autoRecordingStartedRef.current || !autoRecorderRef.current) return;
+
+    return new Promise<void>((resolve) => {
+      const recorder = autoRecorderRef.current!;
+
+      recorder.onstop = async () => {
+        console.log('🎙️ [AUTO-REC] Gravação parada, preparando upload...');
+
+        const chunks = autoRecorderChunksRef.current;
+        if (chunks.length === 0) {
+          console.warn('🎙️ [AUTO-REC] Nenhum chunk gravado');
+          resolve();
+          return;
+        }
+
+        const mimeType = recorder.mimeType || 'audio/webm';
+        const finalBlob = new Blob(chunks, { type: mimeType });
+        console.log(`🎙️ [AUTO-REC] Tamanho final: ${(finalBlob.size / 1024 / 1024).toFixed(2)} MB`);
+
+        // Obter IDs necessários
+        let sessionId = roomId;
+        let consultationId = currentConsultationId;
+
+        try {
+          if (!consultationId) {
+            const { data: callSession } = await supabase
+              .from('call_sessions')
+              .select('id, consultation_id')
+              .or(`room_name.eq.${roomId},room_id.eq.${roomId}`)
+              .single();
+
+            if (callSession?.id) sessionId = callSession.id;
+            if (callSession?.consultation_id) consultationId = callSession.consultation_id;
+          }
+        } catch (e) {
+          console.warn('🎙️ [AUTO-REC] Erro ao buscar session/consultation:', e);
+        }
+
+        // Upload via endpoint existente
+        let gatewayUrl = process.env.NEXT_PUBLIC_GATEWAY_URL || 'http://localhost:3001';
+        gatewayUrl = gatewayUrl.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://');
+        if (typeof window !== 'undefined' && window.location.protocol === 'https:' && gatewayUrl.startsWith('http://')) {
+          gatewayUrl = gatewayUrl.replace(/^http:\/\//i, 'https://');
+        }
+
+        try {
+          const ext = mimeType.includes('ogg') ? 'ogg' : 'webm';
+          const formData = new FormData();
+          const blobWithType = new Blob([finalBlob], { type: mimeType });
+          formData.append('recording', blobWithType, `auto_audio_${sessionId}_final.${ext}`);
+          formData.append('sessionId', sessionId);
+          formData.append('roomId', roomId);
+          formData.append('chunkIndex', '0');
+          formData.append('isFinal', 'true');
+          formData.append('timestamp', Date.now().toString());
+          if (consultationId) {
+            formData.append('consultationId', consultationId);
+          }
+
+          console.log('🎙️ [AUTO-REC] Enviando áudio para:', `${gatewayUrl}/api/recordings/upload`);
+
+          const response = await fetch(`${gatewayUrl}/api/recordings/upload`, {
+            method: 'POST',
+            body: formData,
+          });
+
+          if (response.ok) {
+            const result = await response.json();
+            console.log('🎙️ [AUTO-REC] Upload concluído:', result?.url);
+          } else {
+            const errText = await response.text();
+            console.error('🎙️ [AUTO-REC] Erro no upload:', response.status, errText);
+          }
+        } catch (uploadError) {
+          console.error('🎙️ [AUTO-REC] Erro no upload:', uploadError);
+        }
+
+        // Limpar recursos
+        if (autoRecorderContextRef.current) {
+          autoRecorderContextRef.current.close().catch(() => {});
+          autoRecorderContextRef.current = null;
+        }
+        autoRecorderDestRef.current = null;
+        autoRecorderChunksRef.current = [];
+        autoRecorderRef.current = null;
+        autoRecordingStartedRef.current = false;
+
+        resolve();
+      };
+
+      if (recorder.state !== 'inactive') {
+        recorder.stop();
+      } else {
+        resolve();
+      }
+    });
+  }, [roomId, currentConsultationId]);
+
+  // ✅ AUTO-RECORDING: Iniciar quando a call fica ativa e temos streams
+  useEffect(() => {
+    if (isCallActive && userType === 'doctor' && !autoRecordingStartedRef.current) {
+      // Pequeno delay para garantir que os streams estejam prontos
+      const timer = setTimeout(() => {
+        startAutoAudioRecording();
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isCallActive, userType, startAutoAudioRecording]);
+
+  // ✅ AUTO-RECORDING: Reconectar áudio remoto quando chegar depois
+  useEffect(() => {
+    if (
+      autoRecordingStartedRef.current &&
+      autoRecorderContextRef.current &&
+      autoRecorderDestRef.current &&
+      remoteStreamState
+    ) {
+      const remoteTracks = remoteStreamState.getAudioTracks();
+      if (remoteTracks.length > 0) {
+        try {
+          const ctx = autoRecorderContextRef.current;
+          const dest = autoRecorderDestRef.current;
+          const remoteSource = ctx.createMediaStreamSource(
+            new MediaStream([remoteTracks[0]])
+          );
+          const remoteGain = ctx.createGain();
+          remoteGain.gain.value = 1.0;
+          remoteSource.connect(remoteGain);
+          remoteGain.connect(dest);
+          console.log('🎙️ [AUTO-REC] Áudio remoto reconectado após chegada do participante');
+        } catch (e) {
+          console.warn('🎙️ [AUTO-REC] Erro ao reconectar áudio remoto:', e);
+        }
+      }
+    }
+  }, [remoteStreamState]);
+
   // ✅ GRAVAÇÃO: Funções de controle
   const handleStartRecording = async () => {
     console.log('🎬 [RECORDING] handleStartRecording chamado');
@@ -4211,10 +4535,16 @@ export function ConsultationRoom({
     // 🔍 DEBUG [REFERENCIA] Iniciando processo de finalização da sala
     console.log('🔍 DEBUG [REFERENCIA] Iniciando finalização da sala...');
 
-    // ✅ GRAVAÇÃO: Parar gravação antes de finalizar
+    // ✅ GRAVAÇÃO MANUAL: Parar gravação antes de finalizar
     if (recordingState.isRecording) {
-      console.log('⏹️ [RECORDING] Parando gravação antes de finalizar sala...');
+      console.log('⏹️ [RECORDING] Parando gravação manual antes de finalizar sala...');
       await stopRecording();
+    }
+
+    // ✅ AUTO-RECORDING: Parar e fazer upload do áudio automático
+    if (autoRecordingStartedRef.current) {
+      console.log('🎙️ [AUTO-REC] Parando gravação automática antes de finalizar sala...');
+      await stopAutoAudioRecording();
     }
 
     setIsEndingRoom(true);
@@ -4316,8 +4646,6 @@ export function ConsultationRoom({
         console.log('🔍 DEBUG [REFERENCIA] Sala finalizada com sucesso');
         setIsEndingRoom(false);
 
-        showSuccess(`Sala finalizada!\n\nTranscrições salvas no banco de dados\nTotal: ${response.saveResult.transcriptionsCount} transcrições`, 'Sala Finalizada');
-
         router.push('/consulta/nova');
 
       } else {
@@ -4375,6 +4703,9 @@ export function ConsultationRoom({
         status={networkQuality.status}
         packetLoss={networkQuality.packetLoss}
       />
+
+      {/* Mic protection alerts */}
+      <MicAlertBanner isMicConnected={isMicConnected} isSilent={isSilent} />
 
       {/* ✅ GRAVAÇÃO: Indicador flutuante de gravação */}
       {recordingState.isRecording && (
@@ -4732,7 +5063,28 @@ export function ConsultationRoom({
               </button>
 
               {/* Gerar/Acessar Anamnese */}
+              {/* Botao Ver Anamnese */}
               <button
+                className="patient-action-btn action-btn-primary"
+                onClick={() => { setSelectedAnamneseIndex(0); setShowAnamnesePopup(true); }}
+                disabled={allAnamneses.length === 0}
+                style={{ opacity: allAnamneses.length > 0 ? 1 : 0.5 }}
+              >
+                <FileText size={14} />
+                <span style={{ fontSize: '13px' }}>Ver Anamnese</span>
+              </button>
+
+              {/* Botao Questionario */}
+              <button
+                className="patient-action-btn action-btn-primary"
+                onClick={() => setShowQuestionarioPopup(true)}
+                style={{ background: '#0F172A' }}
+              >
+                <ClipboardList size={14} />
+                <span style={{ fontSize: '13px' }}>Questionário</span>
+              </button>
+
+              {false && <button
                 className="patient-action-btn action-btn-primary"
                 onClick={async () => {
                   // Se anamnese está pronta, abrir em nova aba
@@ -4846,7 +5198,7 @@ export function ConsultationRoom({
                 <span style={{ fontSize: '13px' }}>
                   {isGeneratingAnamnese ? 'Gerando...' : anamneseReady ? 'Acessar Anamnese' : 'Gerar Anamnese'}
                 </span>
-              </button>
+              </button>}
 
               {/* Anexar Exame */}
               <button
@@ -5055,6 +5407,7 @@ export function ConsultationRoom({
               }}
               disabled={isGeneratingAnamnese}
               style={{
+                display: 'none',
                 opacity: isGeneratingAnamnese ? 0.7 : 1,
                 cursor: isGeneratingAnamnese ? 'not-allowed' : 'pointer',
                 color: anamneseReady ? '#3b82f6' : '#1B4266',
@@ -5236,9 +5589,133 @@ export function ConsultationRoom({
         onUpload={handleUploadExam}
       />
 
+      {/* Anamnese - Janela arrastável e redimensionável */}
+      <DraggablePanel
+        isOpen={showAnamnesePopup}
+        onClose={() => { setShowAnamnesePopup(false); setSelectedAnamneseIndex(-1); }}
+        title={`Histórico de Anamneses (${allAnamneses.length})`}
+        icon={<FileText size={14} color="#fff" />}
+        defaultWidth={650}
+        defaultHeight={550}
+        minWidth={400}
+        minHeight={350}
+      >
+        <div style={{ display: 'flex', height: '100%', margin: '-16px', overflow: 'hidden' }}>
+          {/* Lista de anamneses (sidebar esquerda) */}
+          <div style={{ width: 160, borderRight: '1px solid #E2E8F0', overflowY: 'auto', background: '#F8FAFC', flexShrink: 0 }}>
+            <div style={{ padding: '10px 12px', fontSize: 9, fontWeight: 700, color: '#94A3B8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Selecione uma data</div>
+            {allAnamneses.map((an: any, idx: number) => (
+              <button key={idx} onClick={() => setSelectedAnamneseIndex(idx)}
+                style={{
+                  display: 'flex', flexDirection: 'column', width: '100%', padding: '10px 12px',
+                  border: 'none', borderLeft: selectedAnamneseIndex === idx ? '3px solid #1B4266' : '3px solid transparent',
+                  background: selectedAnamneseIndex === idx ? '#fff' : 'transparent',
+                  cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
+                }}
+              >
+                <span style={{ fontSize: 12, fontWeight: 700, color: selectedAnamneseIndex === idx ? '#1B4266' : '#0F172A' }}>
+                  {an.created_at ? new Date(an.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }) : `Anamnese ${idx + 1}`}
+                </span>
+                <span style={{ fontSize: 10, color: '#94A3B8', marginTop: 2 }}>
+                  {idx === 0 ? 'Mais recente' : `Anamnese ${allAnamneses.length - idx}`}
+                </span>
+              </button>
+            ))}
+          </div>
 
+          {/* Conteudo da anamnese selecionada */}
+          <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
+            {selectedAnamneseIndex < 0 || !allAnamneses[selectedAnamneseIndex] ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94A3B8', gap: 12 }}>
+                <FileText size={40} style={{ opacity: 0.3 }} />
+                <span style={{ fontSize: 14 }}>Selecione uma anamnese ao lado</span>
+              </div>
+            ) : (() => {
+              const a = allAnamneses[selectedAnamneseIndex];
+              const sections = [
+                { title: 'Dados Pessoais', items: [
+                  { label: 'Nome', value: a.nome_completo }, { label: 'Email', value: a.email }, { label: 'Telefone', value: a.telefone },
+                  { label: 'Data de Nascimento', value: a.data_nascimento }, { label: 'Sexo', value: a.genero }, { label: 'Profissao', value: a.profissao },
+                  { label: 'CPF', value: a.cpf }, { label: 'Tipo Sanguineo', value: a.tipo_saguineo },
+                ]},
+                { title: 'Medidas', items: [
+                  { label: 'Peso Atual', value: a.peso_atual ? `${a.peso_atual} kg` : null },
+                  { label: 'Altura', value: a.altura ? `${a.altura} cm` : null },
+                  { label: 'Peso Desejado', value: a.peso_desejado ? `${a.peso_desejado} kg` : null },
+                ]},
+                { title: 'Sono, Agua e Jejum', items: [
+                  { label: 'Avaliacao do Sono', value: a.avaliacao_sono ? `${a.avaliacao_sono}/10` : null },
+                  { label: 'Consumo de Agua', value: a.consumo_agua }, { label: 'Cor da Urina', value: a.cor_urina },
+                  { label: 'Pratica Jejum', value: a.pratica_jejum }, { label: 'Duracao Jejum', value: a.duracao_jejum },
+                ]},
+                { title: 'Objetivo e Atividade Fisica', items: [
+                  { label: 'Objetivo Principal', value: a.objetivo_principal }, { label: 'Pratica Atividade', value: a.patrica_atividade_fisica },
+                  { label: 'Nivel', value: a.nivel_atividade }, { label: 'Modalidades', value: Array.isArray(a.modalidades) ? a.modalidades.join(', ') : a.modalidades },
+                  { label: 'Frequencia', value: a.frequencia_semanal }, { label: 'Periodo', value: a.periodo_treino },
+                ]},
+                { title: 'Preferencias Alimentares', items: [
+                  { label: 'Proteinas', value: Array.isArray(a.proteinas) ? a.proteinas.join(', ') : null },
+                  { label: 'Carboidratos', value: Array.isArray(a.carboidratos) ? a.carboidratos.join(', ') : null },
+                  { label: 'Vegetais', value: Array.isArray(a.vegetais) ? a.vegetais.join(', ') : null },
+                  { label: 'Leguminosas', value: Array.isArray(a.leguminosas) ? a.leguminosas.join(', ') : null },
+                  { label: 'Gorduras', value: Array.isArray(a.gorduras) ? a.gorduras.join(', ') : null },
+                  { label: 'Frutas', value: Array.isArray(a.frutas) ? a.frutas.join(', ') : null },
+                ]},
+                { title: 'Saude e Medicamentos', items: [
+                  { label: 'Toma Medicamentos', value: a.toma_medicamentos }, { label: 'Medicamentos', value: a.medicamentos_detalhes },
+                  { label: 'Suplementos', value: Array.isArray(a.suplementos) ? a.suplementos.join(', ') : a.suplementos },
+                  { label: 'Condicoes', value: Array.isArray(a.condicoes_diagnosticadas) ? a.condicoes_diagnosticadas.join(', ') : a.condicoes_diagnosticadas },
+                  { label: 'Cirurgias', value: a.cirurgias_anteriores },
+                ]},
+                { title: 'Saude Digestiva', items: [
+                  { label: 'Mastigacao', value: a.mastigacao },
+                  { label: 'Alergias', value: Array.isArray(a.alergias_sensibilidades) ? a.alergias_sensibilidades.join(', ') : a.alergias_sensibilidades },
+                  { label: 'Desconfortos', value: Array.isArray(a.desconfortos_intestinais) ? a.desconfortos_intestinais.join(', ') : a.desconfortos_intestinais },
+                  { label: 'Avaliacao Intestino', value: a.avaliacao_intestino ? `${a.avaliacao_intestino}/10` : null },
+                  { label: 'Escala Bristol', value: a.tipo_bristol ? `Tipo ${a.tipo_bristol}` : null },
+                ]},
+              ];
+              return (<>
+                {sections.map((section) => {
+                  const validItems = section.items.filter((i: any) => i.value);
+                  if (validItems.length === 0) return null;
+                  return (
+                    <div key={section.title} style={{ marginBottom: 16 }}>
+                      <h3 style={{ fontSize: 12, fontWeight: 700, color: '#1B4266', marginBottom: 8, paddingBottom: 5, borderBottom: '1.5px solid #F1F5F9', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                        {section.title}
+                      </h3>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px 16px' }}>
+                        {validItems.map((item: any) => (
+                          <div key={item.label} style={{ padding: '4px 0' }}>
+                            <div style={{ fontSize: 10, color: '#94A3B8', fontWeight: 600, marginBottom: 1 }}>{item.label}</div>
+                            <div style={{ fontSize: 12, color: '#0F172A', fontWeight: 500, lineHeight: 1.4 }}>{item.value}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </>);
+            })()}
+          </div>
+        </div>
+      </DraggablePanel>
 
-      {/* 🤖 Painel de Sugestões de IA - Apenas para médicos - Só aparece se estiver habilitado e visível */}
+      {/* Questionário - Janela arrastável e redimensionável */}
+      <DraggablePanel
+        isOpen={showQuestionarioPopup}
+        onClose={() => setShowQuestionarioPopup(false)}
+        title="Roteiro de Condução Clínica"
+        icon={<ClipboardList size={14} color="#fff" />}
+        defaultWidth={420}
+        defaultHeight={550}
+        minWidth={320}
+        minHeight={300}
+      >
+        <QuestionarioContent />
+      </DraggablePanel>
+
+      {/* Painel de Sugestoes de IA */}
 
       {userType === 'doctor' && suggestionsEnabled && suggestionsPanelVisible && aiSuggestions.length > 0 && (
 

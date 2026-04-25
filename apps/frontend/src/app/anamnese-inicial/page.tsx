@@ -245,7 +245,13 @@ function AnamneseInicialContent() {
     <div className="anamnese-container">
       <div className="anamnese-header">
         <button
-          onClick={() => router.back()}
+          onClick={() => {
+            if (pacienteId) {
+              router.push(`/pacientes-2/detalhes/?id=${pacienteId}`);
+            } else {
+              router.back();
+            }
+          }}
           className="btn-back"
         >
           <ArrowLeft size={20} />

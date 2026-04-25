@@ -26,9 +26,8 @@ import { Calendar } from '../../../components/Calendar';
 import { StatusBadge, mapBackendStatus } from '../../../components/StatusBadge';
 import { ConsultationStatusChart } from '../../../components/ConsultationStatusChart';
 import { LoadingScreen } from '../../../components/shared/LoadingScreen';
-import { ActiveConsultationBanner } from '../../../components/dashboard/ActiveConsultationBanner';
-import { TutorialPopup } from '../../../components/dashboard/TutorialPopup';
-import { DASHBOARD_STEPS } from '../../../components/dashboard/tutorialSteps';
+import { TutorialPopup } from '@/components/dashboard/TutorialPopup';
+import { DASHBOARD_STEPS } from '@/components/dashboard/tutorialSteps';
 import '../../../components/Calendar.css';
 
 interface DashboardData {
@@ -98,6 +97,46 @@ interface DashboardData {
   };
 }
 
+// Garante que o payload do backend sempre tenha a estrutura esperada,
+// evitando crashes quando algum bloco vem ausente ou nulo.
+function normalizeDashboardData(raw: any): DashboardData {
+  const data = raw || {};
+  return {
+    medico: {
+      id: data.medico?.id ?? '',
+      name: data.medico?.name ?? '',
+      specialty: data.medico?.specialty,
+      crm: data.medico?.crm,
+      subscription_type: data.medico?.subscription_type ?? '',
+    },
+    estatisticas: {
+      totalPacientes: data.estatisticas?.totalPacientes ?? 0,
+      consultasHoje: data.estatisticas?.consultasHoje ?? 0,
+      consultasConcluidasMes: data.estatisticas?.consultasConcluidasMes ?? 0,
+      duracaoMediaSegundos: data.estatisticas?.duracaoMediaSegundos ?? 0,
+      duracaoMediaPresencialSegundos: data.estatisticas?.duracaoMediaPresencialSegundos,
+      duracaoMediaTelemedicinaSegundos: data.estatisticas?.duracaoMediaTelemedicinaSegundos,
+      taxaSucesso: data.estatisticas?.taxaSucesso ?? 0,
+      variacaoPacientes: data.estatisticas?.variacaoPacientes,
+      variacaoConsultas: data.estatisticas?.variacaoConsultas,
+    },
+    distribuicoes: {
+      porStatus: data.distribuicoes?.porStatus ?? {},
+      porAndamento: data.distribuicoes?.porAndamento ?? {},
+      concluidosPorAndamento: data.distribuicoes?.concluidosPorAndamento ?? {},
+      porTipo: data.distribuicoes?.porTipo ?? {},
+    },
+    atividades: {
+      ultimasConsultas: data.atividades?.ultimasConsultas ?? [],
+      proximasConsultas: data.atividades?.proximasConsultas ?? [],
+    },
+    graficos: {
+      consultasPorDia: data.graficos?.consultasPorDia ?? [],
+      atendimentosSemanaAtual: data.graficos?.atendimentosSemanaAtual ?? [],
+    },
+  };
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
@@ -120,8 +159,10 @@ export default function DashboardPage() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [selectedPeriod, setSelectedPeriod] = useState<string>('hoje');
-  const [chartPeriodType, setChartPeriodType] = useState<'day' | 'week' | 'month' | 'year'>('year');
+  const [chartPeriodType, setChartPeriodType] = useState<'day' | 'range' | 'month' | 'year'>('year');
   const [chartSelectedDate, setChartSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [chartRangeFrom, setChartRangeFrom] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [chartRangeTo, setChartRangeTo] = useState<string>(new Date().toISOString().split('T')[0]);
   const [chartSelectedMonth, setChartSelectedMonth] = useState<string>(() => {
     const now = new Date();
     const year = now.getFullYear();
@@ -250,9 +291,10 @@ export default function DashboardPage() {
         if (chartPeriodType === 'day') {
           queryParams.chartPeriod = 'day';
           queryParams.chartDate = chartSelectedDate;
-        } else if (chartPeriodType === 'week') {
-          queryParams.chartPeriod = 'week';
-          queryParams.chartDate = chartSelectedDate;
+        } else if (chartPeriodType === 'range') {
+          queryParams.chartPeriod = 'range';
+          queryParams.chartDateFrom = chartRangeFrom;
+          queryParams.chartDateTo = chartRangeTo;
         } else if (chartPeriodType === 'month') {
           queryParams.chartPeriod = 'month';
           queryParams.chartMonth = chartSelectedMonth;
@@ -331,9 +373,10 @@ export default function DashboardPage() {
         if (chartPeriodType === 'day') {
           queryParams.chartPeriod = 'day';
           queryParams.chartDate = chartSelectedDate;
-        } else if (chartPeriodType === 'week') {
-          queryParams.chartPeriod = 'week';
-          queryParams.chartDate = chartSelectedDate;
+        } else if (chartPeriodType === 'range') {
+          queryParams.chartPeriod = 'range';
+          queryParams.chartDateFrom = chartRangeFrom;
+          queryParams.chartDateTo = chartRangeTo;
         } else if (chartPeriodType === 'month') {
           queryParams.chartPeriod = 'month';
           queryParams.chartMonth = chartSelectedMonth;
@@ -379,7 +422,7 @@ export default function DashboardPage() {
       clearTimeout(timeoutId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chartPeriodType, chartSelectedDate, chartSelectedMonth, chartSelectedYear]); // Usar chartSelectedYear ao invés de selectedYear
+  }, [chartPeriodType, chartSelectedDate, chartSelectedMonth, chartSelectedYear, chartRangeFrom, chartRangeTo]); // Usar chartSelectedYear ao invés de selectedYear
 
   const fetchDashboardData = async () => {
     try {
@@ -395,9 +438,10 @@ export default function DashboardPage() {
       if (chartPeriodType === 'day') {
         queryParams.chartPeriod = 'day';
         queryParams.chartDate = chartSelectedDate;
-      } else if (chartPeriodType === 'week') {
-        queryParams.chartPeriod = 'week';
-        queryParams.chartDate = chartSelectedDate;
+      } else if (chartPeriodType === 'range') {
+        queryParams.chartPeriod = 'range';
+        queryParams.chartDateFrom = chartRangeFrom;
+        queryParams.chartDateTo = chartRangeTo;
       } else if (chartPeriodType === 'month') {
         queryParams.chartPeriod = 'month';
         queryParams.chartMonth = chartSelectedMonth;
@@ -413,7 +457,7 @@ export default function DashboardPage() {
       }
 
       console.log('📊 [FRONTEND] Dashboard data recebido:', JSON.stringify(response.data?.distribuicoes));
-      setDashboardData(response.data);
+      setDashboardData(normalizeDashboardData(response.data));
     } catch (err) {
       console.error('Erro ao carregar dashboard:', err);
       setError(err instanceof Error ? err.message : 'Erro ao carregar dados do dashboard');
@@ -526,12 +570,6 @@ export default function DashboardPage() {
 
   return (
     <div className="dashboard-exact">
-      {/* Popup de tutorial para primeiro acesso */}
-      <TutorialPopup steps={DASHBOARD_STEPS} pageKey="dashboard" showWelcome />
-
-      {/* Banner de consulta em andamento */}
-      <ActiveConsultationBanner />
-
       {/* Saudação do dashboard */}
       <div className="dashboard-greeting-section">
         <h1 className="dashboard-title">
@@ -647,11 +685,11 @@ export default function DashboardPage() {
               <select
                 className="year-select"
                 value={chartPeriodType}
-                onChange={(e) => setChartPeriodType(e.target.value as 'day' | 'week' | 'month' | 'year')}
+                onChange={(e) => setChartPeriodType(e.target.value as 'day' | 'range' | 'month' | 'year')}
                 style={{ minWidth: '100px' }}
               >
                 <option value="day">Dia</option>
-                <option value="week">Semana</option>
+                <option value="range">Intervalo</option>
                 <option value="month">Mês</option>
                 <option value="year">Ano</option>
               </select>
@@ -666,14 +704,26 @@ export default function DashboardPage() {
                 />
               )}
 
-              {chartPeriodType === 'week' && (
-                <input
-                  type="date"
-                  className="year-select"
-                  value={chartSelectedDate}
-                  onChange={(e) => setChartSelectedDate(e.target.value)}
-                  style={{ minWidth: '140px' }}
-                />
+              {chartPeriodType === 'range' && (
+                <>
+                  <input
+                    type="date"
+                    className="year-select"
+                    value={chartRangeFrom}
+                    onChange={(e) => setChartRangeFrom(e.target.value)}
+                    style={{ minWidth: '130px' }}
+                    title="De"
+                  />
+                  <span style={{ color: '#94A3B8', fontSize: 13, alignSelf: 'center' }}>até</span>
+                  <input
+                    type="date"
+                    className="year-select"
+                    value={chartRangeTo}
+                    onChange={(e) => setChartRangeTo(e.target.value)}
+                    style={{ minWidth: '130px' }}
+                    title="Até"
+                  />
+                </>
               )}
 
               {chartPeriodType === 'month' && (
@@ -875,6 +925,7 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+      <TutorialPopup steps={DASHBOARD_STEPS} pageKey="dashboard" showWelcome={true} />
     </div>
   );
 }

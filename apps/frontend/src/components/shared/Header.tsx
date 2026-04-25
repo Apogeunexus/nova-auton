@@ -1,12 +1,13 @@
 'use client';
 
-import { Search, Bell, User, LogOut, ChevronDown, Moon, Sun, Settings, GraduationCap, RotateCcw, PlayCircle } from 'lucide-react';
+import { Search, Bell, User, LogOut, ChevronDown, Moon, Sun, Settings, GraduationCap, RotateCcw, PlayCircle, X, HeartHandshake } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter, usePathname } from 'next/navigation';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from 'next-themes';
+import { MOCK_ENCAMINHAMENTOS, formatDate } from '@/lib/mock-rede-apoio';
 
 
 
@@ -17,6 +18,8 @@ export function Header() {
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [medicoData, setMedicoData] = useState<any>(null);
   const [loadingMedico, setLoadingMedico] = useState(true);
+  const [showHelpDropdown, setShowHelpDropdown] = useState(false);
+  const [showVideoModal, setShowVideoModal] = useState(false);
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -76,6 +79,49 @@ export function Header() {
     router.push('/auth/signin');
   };
 
+  // Tutorial: reiniciar apenas a página atual
+  const handleRestartTutorial = () => {
+    setShowHelpDropdown(false);
+    window.dispatchEvent(new CustomEvent('tutorial-restart'));
+  };
+
+  // Tutorial: titulo da pagina para o modal de video
+  const PAGE_VIDEO_MAP: Record<string, { title: string; url: string }> = {
+    '/dashboard': { title: 'Home', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=64ac31ae-3355-46fd-b793-f32e0f30bc38' },
+    '/consultas': { title: 'Análise de Consultas', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=57f89471-a9e7-41b1-89a4-a256a4b14d19' },
+    '/agenda': { title: 'Home', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=64ac31ae-3355-46fd-b793-f32e0f30bc38' },
+    '/pacientes': { title: 'Como cadastrar e gerenciar seus pacientes', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=373a51cc-5775-4b5d-ac8b-66229822a978' },
+    '/consulta/nova': { title: 'Como criar uma consulta online', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=904afd55-a7ec-4d45-bd99-dd5a3a0941e8' },
+    '/configuracoes': { title: 'Configurações', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=768c5ec4-96d0-416d-9ddd-9f1c20936056' },
+    '/cadastro': { title: 'Cadastro', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=4989a010-2833-43ea-96ec-4f03c8dadae6' },
+    '/treinamento': { title: 'Boas vindas à plataforma', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=a383051d-1155-49bd-81d0-66d560ee5a1e' },
+  };
+
+  const getPageVideo = () => {
+    // Tentar match exato, depois por prefixo
+    if (PAGE_VIDEO_MAP[pathname]) return PAGE_VIDEO_MAP[pathname];
+    const prefix = Object.keys(PAGE_VIDEO_MAP).find(k => pathname.startsWith(k) && k !== '/');
+    if (prefix) return PAGE_VIDEO_MAP[prefix];
+    return { title: 'Boas vindas à plataforma', url: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=a383051d-1155-49bd-81d0-66d560ee5a1e' };
+  };
+
+  const getPageTitle = () => {
+    return getPageVideo().title;
+  };
+
+  // Fechar dropdown ao clicar fora
+  useEffect(() => {
+    if (!showHelpDropdown) return;
+    const handler = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('.tutorial-help-dropdown') && !target.closest('.tutorial-restart-btn')) {
+        setShowHelpDropdown(false);
+      }
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, [showHelpDropdown]);
+
   // Função para ir para configurações
   const handleGoToSettings = () => {
     setShowUserMenu(false);
@@ -84,138 +130,269 @@ export function Header() {
 
 
 
-  const [showTutorialMenu, setShowTutorialMenu] = useState(false);
-  const tutorialMenuRef = useRef<HTMLDivElement>(null);
-
-  // Close tutorial menu on outside click
-  useEffect(() => {
-    if (!showTutorialMenu) return;
-    const handleClick = (e: MouseEvent) => {
-      if (tutorialMenuRef.current && !tutorialMenuRef.current.contains(e.target as Node)) {
-        setShowTutorialMenu(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [showTutorialMenu]);
-
-  const handleRestartTutorial = useCallback(() => {
-    setShowTutorialMenu(false);
-    const keysToRemove: string[] = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith('auton_tutorial_done_')) {
-        keysToRemove.push(key);
-      }
-    }
-    keysToRemove.forEach(k => localStorage.removeItem(k));
-    localStorage.setItem('auton_tutorial_active', 'true');
-    window.dispatchEvent(new CustomEvent('tutorial-restart'));
-  }, []);
-
-  const [showVideoModal, setShowVideoModal] = useState(false);
-
-  const handleWatchLesson = useCallback(() => {
-    setShowTutorialMenu(false);
-    setShowVideoModal(true);
-  }, []);
-
   return (
     <>
       <header className="header main-header">
         <div className="header-content main-header-content">
 
+          {/* Homolog Badge */}
+          {process.env.NEXT_PUBLIC_ENV === 'homolog' && (
+            <span style={{
+              background: '#dc2626',
+              color: '#fff',
+              fontSize: '11px',
+              fontWeight: 700,
+              padding: '2px 10px',
+              borderRadius: '4px',
+              letterSpacing: '0.5px',
+              textTransform: 'uppercase',
+              userSelect: 'none',
+            }}>
+              HOMOLOG
+            </span>
+          )}
+
           {/* Right Side Actions */}
           <div className="header-actions">
 
-          {/* Tutorial Menu */}
-          <div className="tutorial-menu-wrapper" ref={tutorialMenuRef} style={{ position: 'relative' }}>
-            <button
-              className="theme-toggle-button tutorial-restart-btn"
-              onClick={() => setShowTutorialMenu(!showTutorialMenu)}
-              title="Tutorial e aulas"
-              aria-label="Tutorial e aulas"
-            >
-              <GraduationCap className="theme-icon" />
-            </button>
+          {/* Rede de Apoio - Atalho Encaminhamentos com hover dropdown */}
+          {(() => {
+            const recebidos = MOCK_ENCAMINHAMENTOS.filter(
+              (e) => e.medico_origem.id !== 'med-current'
+            );
+            const recebidosPendentes = recebidos.filter(e => e.status === 'pendente').length;
+            const hasNotification = recebidosPendentes > 0;
+            const ultimosRecebidos = [...recebidos]
+              .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+              .slice(0, 5);
 
-            {showTutorialMenu && (
-              <div className="tutorial-dropdown" style={{
-                position: 'fixed',
-                top: tutorialMenuRef.current ? `${tutorialMenuRef.current.getBoundingClientRect().bottom + 4}px` : '72px',
-                right: 'auto',
-                left: tutorialMenuRef.current ? `${tutorialMenuRef.current.getBoundingClientRect().right - 220}px` : 'auto',
-                background: 'var(--card-bg, #ffffff)',
-                border: '1px solid var(--border-color, #e5e7eb)',
-                borderRadius: '10px',
-                boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-                minWidth: '220px',
-                zIndex: 9999,
-                animation: 'dropdownFadeIn 0.2s ease-out',
-                overflow: 'hidden',
-              }}>
-                <div style={{
-                  padding: '12px 16px',
-                  borderBottom: '1px solid var(--border-color, #e5e7eb)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--text-secondary, #6b7280)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}>
-                  Central de Ajuda
-                </div>
+            const statusLabels: Record<string, string> = {
+              pendente: 'Pendente',
+              aceito: 'Aceito',
+              recusado: 'Recusado',
+              concluido: 'Concluído',
+              cancelado: 'Cancelado',
+            };
+            const statusColors: Record<string, { bg: string; color: string }> = {
+              pendente: { bg: '#FEF3C7', color: '#92400E' },
+              aceito: { bg: '#D1FAE5', color: '#065F46' },
+              recusado: { bg: '#FEE2E2', color: '#991B1B' },
+              concluido: { bg: '#DBEAFE', color: '#1E40AF' },
+              cancelado: { bg: '#F3F4F6', color: '#6B7280' },
+            };
+
+            return (
+              <div className="rede-apoio-header-wrapper" style={{ position: 'relative' }}>
                 <button
-                  onClick={handleRestartTutorial}
+                  onClick={() => router.push('/rede-apoio/encaminhamentos?tab=recebidos')}
                   style={{
+                    position: 'relative',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '10px',
-                    width: '100%',
-                    padding: '12px 16px',
+                    justifyContent: 'center',
+                    width: 36,
+                    height: 36,
+                    borderRadius: 10,
+                    background: hasNotification ? '#0d9488' : '#1B4266',
                     border: 'none',
-                    background: 'transparent',
-                    color: 'var(--text-primary, #1a1a1a)',
-                    fontSize: '14px',
                     cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'background 0.15s',
+                    color: '#fff',
+                    transition: 'all 0.2s',
+                    boxShadow: hasNotification ? '0 0 12px rgba(13, 148, 136, 0.4)' : 'none',
+                    animation: hasNotification ? 'rede-apoio-header-pulse 2s ease-in-out infinite' : 'none',
                   }}
-                  onMouseOver={(e) => (e.currentTarget.style.background = 'var(--hover-bg, #f3f4f6)')}
-                  onMouseOut={(e) => (e.currentTarget.style.background = 'transparent')}
                 >
-                  <RotateCcw size={16} style={{ color: 'var(--text-secondary, #6b7280)' }} />
-                  Reiniciar Tutorial
+                  <HeartHandshake size={18} />
+                  {hasNotification && (
+                    <span style={{
+                      position: 'absolute',
+                      top: -4,
+                      right: -4,
+                      minWidth: 18,
+                      height: 18,
+                      borderRadius: 9,
+                      background: '#EF4444',
+                      color: '#fff',
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      padding: '0 4px',
+                      border: '2px solid var(--bg-primary, #EBF3F6)',
+                      lineHeight: 1,
+                    }}>
+                      {recebidosPendentes}
+                    </span>
+                  )}
                 </button>
-                <button
-                  onClick={handleWatchLesson}
-                  style={{
+
+                {/* Hover Dropdown */}
+                <div className="rede-apoio-header-dropdown" style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 8px)',
+                  right: 0,
+                  width: 320,
+                  maxWidth: 'calc(100vw - 32px)',
+                  background: 'var(--card-bg, #fff)',
+                  border: '1px solid var(--border-color, #E2E8F0)',
+                  borderRadius: 12,
+                  boxShadow: '0 12px 40px rgba(0,0,0,0.15)',
+                  zIndex: 100001,
+                  overflow: 'hidden',
+                  opacity: 0,
+                  pointerEvents: 'none',
+                  transform: 'translateY(-4px)',
+                  transition: 'opacity 0.15s, transform 0.15s',
+                }}>
+                  <div style={{
+                    padding: '12px 16px',
+                    borderBottom: '1px solid var(--border-color, #E2E8F0)',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '10px',
-                    width: '100%',
-                    padding: '12px 16px',
-                    border: 'none',
-                    background: 'transparent',
-                    color: 'var(--text-primary, #1a1a1a)',
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                    transition: 'background 0.15s',
-                  }}
-                  onMouseOver={(e) => (e.currentTarget.style.background = 'var(--hover-bg, #f3f4f6)')}
-                  onMouseOut={(e) => (e.currentTarget.style.background = 'transparent')}
+                    justifyContent: 'space-between',
+                  }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary, #64748B)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Encaminhamentos Recebidos
+                    </span>
+                  </div>
+
+                  <div style={{ maxHeight: 280, overflowY: 'auto' }}>
+                    {ultimosRecebidos.length > 0 ? ultimosRecebidos.map((enc) => {
+                      const sc = statusColors[enc.status] || statusColors.pendente;
+                      return (
+                        <div
+                          key={enc.id}
+                          onClick={() => router.push('/rede-apoio/encaminhamentos?tab=recebidos')}
+                          style={{
+                            padding: '10px 16px',
+                            borderBottom: '1px solid var(--border-color, #E2E8F0)',
+                            cursor: 'pointer',
+                            transition: 'background 0.1s',
+                            display: 'flex',
+                            gap: 10,
+                            alignItems: 'flex-start',
+                          }}
+                          onMouseEnter={e => e.currentTarget.style.background = 'var(--hover-bg, #F1F5F9)'}
+                          onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                        >
+                          <div style={{
+                            width: 8, height: 8, borderRadius: '50%', flexShrink: 0, marginTop: 5,
+                            background: enc.status === 'pendente' ? '#F59E0B' : enc.status === 'aceito' ? '#10B981' : '#94A3B8',
+                          }} />
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary, #0F172A)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {enc.paciente.nome}
+                            </div>
+                            <div style={{ fontSize: 11, color: 'var(--text-secondary, #64748B)', marginTop: 1 }}>
+                              De: {enc.medico_origem.nome}
+                            </div>
+                            <div style={{ fontSize: 11, color: 'var(--text-secondary, #64748B)', marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {enc.motivo.length > 60 ? enc.motivo.substring(0, 60) + '...' : enc.motivo}
+                            </div>
+                          </div>
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flexShrink: 0 }}>
+                            <span style={{
+                              fontSize: 9, fontWeight: 600, padding: '2px 6px', borderRadius: 8,
+                              background: sc.bg, color: sc.color, textTransform: 'uppercase', letterSpacing: '0.3px',
+                            }}>
+                              {statusLabels[enc.status]}
+                            </span>
+                            <span style={{ fontSize: 10, color: 'var(--text-secondary, #94A3B8)' }}>
+                              {formatDate(enc.created_at)}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    }) : (
+                      <div style={{ padding: '20px 16px', textAlign: 'center', fontSize: 13, color: 'var(--text-secondary, #64748B)' }}>
+                        Nenhum encaminhamento recebido
+                      </div>
+                    )}
+                  </div>
+
+                  <div
+                    onClick={() => router.push('/rede-apoio/encaminhamentos?tab=recebidos')}
+                    style={{
+                      padding: '10px 16px',
+                      textAlign: 'center',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      color: '#1e3a5f',
+                      cursor: 'pointer',
+                      borderTop: '1px solid var(--border-color, #E2E8F0)',
+                      transition: 'background 0.1s',
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.background = 'var(--hover-bg, #F1F5F9)'}
+                    onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                  >
+                    Ver todos os encaminhamentos →
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Tutorial Help Button */}
+          <div style={{ position: 'relative' }} ref={(el) => { if (el) (window as any).__tutorialBtnRef = el; }}>
+            <button
+              className="tutorial-restart-btn dark-mode-toggle-btn"
+              onClick={() => setShowHelpDropdown(!showHelpDropdown)}
+              title="Central de Ajuda"
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 36, height: 36, borderRadius: 10,
+                background: '#1B4266', border: 'none', cursor: 'pointer',
+                color: '#fff', transition: 'all 0.2s',
+              }}
+            >
+              <GraduationCap size={18} />
+            </button>
+            {showHelpDropdown && (() => {
+              const btnEl = (window as any).__tutorialBtnRef as HTMLElement | undefined;
+              const btnRect = btnEl?.getBoundingClientRect();
+              const dropdownTop = btnRect ? btnRect.bottom + 8 : 72;
+              const dropdownRight = btnRect ? window.innerWidth - btnRect.right : 16;
+              return (
+              <div className="tutorial-help-dropdown" style={{
+                position: 'fixed', top: dropdownTop, right: dropdownRight,
+                background: 'var(--card-bg, #fff)', borderRadius: 12,
+                boxShadow: '0 8px 30px rgba(0,0,0,0.15)', border: '1px solid var(--border-color, #E2E8F0)',
+                minWidth: 220, zIndex: 100001, overflow: 'hidden',
+              }}>
+                <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--border-color, #E2E8F0)' }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-secondary, #64748B)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Central de Ajuda</span>
+                </div>
+                <button onClick={handleRestartTutorial} style={{
+                  display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+                  padding: '12px 16px', border: 'none', background: 'transparent',
+                  cursor: 'pointer', fontSize: 14, color: 'var(--text-primary, #0F172A)',
+                  fontFamily: 'inherit', transition: 'background 0.2s',
+                }}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--hover-bg, #F1F5F9)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                 >
-                  <PlayCircle size={16} style={{ color: 'var(--text-secondary, #6b7280)' }} />
-                  Assistir Aula
+                  <RotateCcw size={16} style={{ color: '#1B4266' }} /> Reiniciar Tutorial
+                </button>
+                <button onClick={() => { setShowVideoModal(true); setShowHelpDropdown(false); }} style={{
+                  display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+                  padding: '12px 16px', border: 'none', background: 'transparent',
+                  cursor: 'pointer', fontSize: 14, color: 'var(--text-primary, #0F172A)',
+                  fontFamily: 'inherit', transition: 'background 0.2s',
+                }}
+                  onMouseEnter={e => e.currentTarget.style.background = 'var(--hover-bg, #F1F5F9)'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
+                >
+                  <PlayCircle size={16} style={{ color: '#1B4266' }} /> Assistir Aula
                 </button>
               </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* Theme Toggle */}
-          <button
-            className="theme-toggle-button dark-mode-toggle-btn"
+          <button 
+            className="theme-toggle-button"
             onClick={toggleTheme}
             title={mounted ? (theme === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro') : 'Alternar tema'}
             aria-label="Alternar tema"
@@ -300,117 +477,48 @@ export function Header() {
         </div>
       </header>
 
-      {/* Video Lesson Modal */}
+      {/* Modal de Video */}
       {showVideoModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'rgba(0, 0, 0, 0.7)',
-            backdropFilter: 'blur(6px)',
-          }}
-          onClick={(e) => { if (e.target === e.currentTarget) setShowVideoModal(false); }}
-        >
-          <div style={{
-            background: 'var(--card-bg, #ffffff)',
-            borderRadius: '16px',
-            width: '90vw',
-            maxWidth: '960px',
-            maxHeight: '90vh',
-            overflow: 'hidden',
-            boxShadow: '0 25px 60px rgba(0, 0, 0, 0.3)',
-            animation: 'dropdownFadeIn 0.25s ease-out',
+        <div onClick={() => setShowVideoModal(false)} style={{
+          position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          zIndex: 99999, backdropFilter: 'blur(4px)',
+        }}>
+          <div onClick={e => e.stopPropagation()} style={{
+            background: 'var(--card-bg, #fff)', borderRadius: 16,
+            width: '90vw', maxWidth: 960, maxHeight: '90vh',
+            overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
           }}>
-            {/* Modal Header */}
             <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '20px 24px',
-              borderBottom: '1px solid var(--border-color, #e5e7eb)',
+              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+              padding: '20px 24px', borderBottom: '1px solid var(--border-color, #E2E8F0)',
             }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div style={{
-                  width: '40px',
-                  height: '40px',
-                  borderRadius: '10px',
-                  background: 'linear-gradient(135deg, #1B4266, #2a6a9e)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                  <PlayCircle size={20} color="#fff" />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#EBF3F6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <PlayCircle size={20} style={{ color: '#1B4266' }} />
                 </div>
                 <div>
-                  <h2 style={{
-                    fontSize: '18px',
-                    fontWeight: 700,
-                    color: 'var(--text-primary, #1a1a1a)',
-                    margin: 0,
-                  }}>
-                    Aula - {pathname === '/dashboard' ? 'Dashboard' : pathname === '/consultas' ? 'Consultas' : pathname === '/agenda' ? 'Agenda' : pathname === '/pacientes' ? 'Pacientes' : pathname === '/configuracoes' ? 'Configuracoes' : pathname?.includes('/consulta/nova') ? 'Nova Consulta' : 'Plataforma'}
-                  </h2>
-                  <p style={{
-                    fontSize: '13px',
-                    color: 'var(--text-secondary, #6b7280)',
-                    margin: 0,
-                  }}>
-                    Aprenda a utilizar esta tela
-                  </p>
+                  <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary, #0F172A)' }}>{getPageTitle()}</div>
+                  <div style={{ fontSize: 13, color: 'var(--text-secondary, #64748B)' }}>Aprenda a utilizar esta tela</div>
                 </div>
               </div>
-              <button
-                onClick={() => setShowVideoModal(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--text-secondary, #999)',
-                  cursor: 'pointer',
-                  fontSize: '24px',
-                  padding: '4px 8px',
-                  borderRadius: '8px',
-                  transition: 'background 0.15s',
-                }}
-                onMouseOver={(e) => (e.currentTarget.style.background = 'var(--hover-bg, #f3f4f6)')}
-                onMouseOut={(e) => (e.currentTarget.style.background = 'none')}
-              >
-                ✕
+              <button onClick={() => setShowVideoModal(false)} style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 32, height: 32, borderRadius: 8, border: 'none',
+                background: 'var(--hover-bg, #F1F5F9)', cursor: 'pointer',
+                color: 'var(--text-secondary, #64748B)',
+              }}>
+                <X size={18} />
               </button>
             </div>
-
-            {/* Video Player Area */}
-            <div style={{
-              position: 'relative',
-              width: '100%',
-              paddingTop: '56.25%',
-              background: '#000',
-            }}>
-              {/* Replace src with actual video URL per page */}
-              <div style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexDirection: 'column',
-                gap: '16px',
-                color: '#fff',
-              }}>
-                <PlayCircle size={64} strokeWidth={1.5} style={{ opacity: 0.6 }} />
-                <p style={{ fontSize: '16px', opacity: 0.7 }}>Video em breve</p>
-              </div>
-              {/*
+            <div style={{ position: 'relative', paddingTop: '56.25%' }}>
               <iframe
-                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
-                src="https://www.youtube.com/embed/VIDEO_ID"
+                src={getPageVideo().url}
+                title={getPageVideo().title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
+                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 'none' }}
               />
-              */}
             </div>
           </div>
         </div>

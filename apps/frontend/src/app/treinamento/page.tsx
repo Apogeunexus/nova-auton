@@ -15,10 +15,11 @@ import {
   Clock,
   BookOpen,
   ChevronRight,
+  X,
 } from 'lucide-react';
 import './treinamento.css';
 
-interface VideoLesson {
+interface Lesson {
   id: string;
   title: string;
   description: string;
@@ -26,288 +27,257 @@ interface VideoLesson {
   category: string;
   icon: React.ReactNode;
   videoUrl?: string;
+  thumbnail?: string;
 }
 
-const categories = [
+const categories: { key: string; label: string }[] = [
   { key: 'todos', label: 'Todos' },
   { key: 'primeiros-passos', label: 'Primeiros Passos' },
-  { key: 'funcionalidades', label: 'Funcionalidades' },
   { key: 'consultas', label: 'Consultas' },
-  { key: 'gestao', label: 'Gestao' },
-  { key: 'configuracoes', label: 'Configuracoes' },
+  { key: 'analise', label: 'Análise e Diagnóstico' },
+  { key: 'gestao', label: 'Gestão' },
 ];
 
-const videoLessons: VideoLesson[] = [
+const lessons: Lesson[] = [
   {
-    id: 'intro-plataforma',
-    title: 'Introducao a Plataforma',
-    description: 'Conheca a interface principal, o menu de navegacao e como acessar cada area do sistema.',
-    duration: '5:30',
+    id: 'boas-vindas',
+    thumbnail: '/UX/CAPA AULA 1.png',
+    title: 'Boas vindas à plataforma',
+    description: 'Conheça a plataforma Auton Health, entenda como ela funciona e descubra como otimizar seus atendimentos.',
+    duration: '',
     category: 'primeiros-passos',
-    icon: <Home size={28} />,
+    icon: <Home size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=a383051d-1155-49bd-81d0-66d560ee5a1e',
   },
   {
-    id: 'dashboard-visao-geral',
-    title: 'Dashboard - Visao Geral',
-    description: 'Entenda os KPIs, graficos de consultas, calendario e como monitorar sua produtividade.',
-    duration: '7:15',
+    id: 'home',
+    thumbnail: '/UX/CAPA AULA 2.png',
+    title: 'Home',
+    description: 'Explore a tela inicial da plataforma, atalhos rápidos e visão geral do seu dia a dia.',
+    duration: '',
     category: 'primeiros-passos',
-    icon: <BarChart3 size={28} />,
-  },
-  {
-    id: 'func-home',
-    title: 'Tela Home (Dashboard)',
-    description: 'Tour completo pela tela inicial: KPIs, graficos de consultas, calendario, status e atividades recentes.',
-    duration: '6:00',
-    category: 'funcionalidades',
-    icon: <Home size={28} />,
-  },
-  {
-    id: 'func-nova-consulta',
-    title: 'Tela Nova Consulta',
-    description: 'Como funciona a tela de criacao de consulta: selecao de paciente, tipo de atendimento, microfone e botoes de acao.',
-    duration: '5:15',
-    category: 'funcionalidades',
-    icon: <FileText size={28} />,
-  },
-  {
-    id: 'func-consultas',
-    title: 'Tela Consultas',
-    description: 'Lista de consultas com busca, filtros por status e data, detalhes de transcricao e diagnostico.',
-    duration: '5:30',
-    category: 'funcionalidades',
-    icon: <MessageCircle size={28} />,
-  },
-  {
-    id: 'func-agenda',
-    title: 'Tela Agenda',
-    description: 'Calendario com visualizacao por mes, semana e dia. Integracao com Google Calendar e resumo do mes.',
-    duration: '5:45',
-    category: 'funcionalidades',
-    icon: <Calendar size={28} />,
-  },
-  {
-    id: 'func-pacientes',
-    title: 'Tela Pacientes',
-    description: 'Cadastro, busca e gestao de pacientes. Acoes: enviar link, copiar, ver detalhes, gerenciar acesso, editar e excluir.',
-    duration: '6:20',
-    category: 'funcionalidades',
-    icon: <Users size={28} />,
-  },
-  {
-    id: 'func-configuracoes',
-    title: 'Tela Configuracoes',
-    description: 'Edicao de perfil do medico: nome, email, telefone, CRM, especialidade, foto e dados pessoais.',
-    duration: '4:00',
-    category: 'funcionalidades',
-    icon: <Settings size={28} />,
-  },
-  {
-    id: 'func-treinamento',
-    title: 'Tela Treinamento',
-    description: 'Como navegar pela area de video aulas, filtrar por categoria e assistir conteudos de capacitacao.',
-    duration: '3:00',
-    category: 'funcionalidades',
-    icon: <BookOpen size={28} />,
-  },
-  {
-    id: 'nova-consulta',
-    title: 'Como Criar uma Nova Consulta',
-    description: 'Passo a passo para selecionar paciente, tipo de atendimento, configurar microfone e iniciar.',
-    duration: '6:45',
-    category: 'consultas',
-    icon: <FileText size={28} />,
-  },
-  {
-    id: 'consulta-telemedicina',
-    title: 'Consulta por Telemedicina',
-    description: 'Como realizar uma consulta online: videochamada, gravacao, transcricao automatica e IA.',
-    duration: '8:20',
-    category: 'consultas',
-    icon: <Video size={28} />,
-  },
-  {
-    id: 'consulta-presencial',
-    title: 'Consulta Presencial',
-    description: 'Gravacao de audio na consulta presencial, transcricao e geracao de diagnostico com IA.',
-    duration: '6:10',
-    category: 'consultas',
-    icon: <Mic size={28} />,
-  },
-  {
-    id: 'lista-consultas',
-    title: 'Gerenciando suas Consultas',
-    description: 'Busque, filtre por status/data, veja detalhes completos, transcricao e diagnostico.',
-    duration: '5:00',
-    category: 'consultas',
-    icon: <MessageCircle size={28} />,
-  },
-  {
-    id: 'agenda',
-    title: 'Usando a Agenda',
-    description: 'Visualize agendamentos por mes, semana ou dia. Conecte Google Calendar e crie consultas.',
-    duration: '6:30',
-    category: 'gestao',
-    icon: <Calendar size={28} />,
-  },
-  {
-    id: 'pacientes',
-    title: 'Gestao de Pacientes',
-    description: 'Cadastre pacientes, envie links, gerencie acessos, veja prontuarios e historico completo.',
-    duration: '7:00',
-    category: 'gestao',
-    icon: <Users size={28} />,
-  },
-  {
-    id: 'historico-sessoes',
-    title: 'Historico de Sessoes',
-    description: 'Acesse gravacoes anteriores, releia transcricoes e revise diagnosticos gerados pela IA.',
-    duration: '4:45',
-    category: 'gestao',
-    icon: <Clock size={28} />,
+    icon: <BarChart3 size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=64ac31ae-3355-46fd-b793-f32e0f30bc38',
   },
   {
     id: 'configuracoes',
-    title: 'Configuracoes do Perfil',
-    description: 'Atualize seus dados pessoais, foto de perfil, CRM, especialidade e preferencias.',
-    duration: '4:00',
-    category: 'configuracoes',
-    icon: <Settings size={28} />,
+    thumbnail: '/UX/CAPA AULA 3.png',
+    title: 'Configurações',
+    description: 'Personalize a plataforma de acordo com suas necessidades — perfil, logo, integrações e preferências.',
+    duration: '',
+    category: 'primeiros-passos',
+    icon: <Settings size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=768c5ec4-96d0-416d-9ddd-9f1c20936056',
+  },
+  {
+    id: 'cadastrar-pacientes',
+    thumbnail: '/UX/CAPA AULA 4.png',
+    title: 'Como cadastrar e gerenciar seus pacientes',
+    description: 'Cadastre e gerencie seus pacientes com facilidade, acesse prontuários e mantenha tudo organizado.',
+    duration: '',
+    category: 'gestao',
+    icon: <Users size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=373a51cc-5775-4b5d-ac8b-66229822a978',
+  },
+  {
+    id: 'consulta-online',
+    thumbnail: '/UX/CAPA AULA 5.png',
+    title: 'Como criar uma consulta online',
+    description: 'Aprenda a realizar consultas online com vídeo integrado, gravação de sessão e transcrição automática.',
+    duration: '',
+    category: 'consultas',
+    icon: <Video size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=904afd55-a7ec-4d45-bd99-dd5a3a0941e8',
+  },
+  {
+    id: 'consulta-presencial',
+    thumbnail: '/UX/CAPA AULA 6.png',
+    title: 'Como criar uma consulta presencial',
+    description: 'Veja como registrar consultas presenciais, utilizar gravação de áudio e captura com microfone.',
+    duration: '',
+    category: 'consultas',
+    icon: <Mic size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=c8d3e79a-fa82-443a-8a40-114ae7d89d37',
+  },
+  {
+    id: 'analise-consultas',
+    thumbnail: '/UX/CAPA AULA 7.png',
+    title: 'Análise de consultas',
+    description: 'Entenda como acessar e interpretar a análise completa gerada após cada consulta.',
+    duration: '',
+    category: 'analise',
+    icon: <FileText size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=57f89471-a9e7-41b1-89a4-a256a4b14d19',
+  },
+  {
+    id: 'diagnostico',
+    thumbnail: '/UX/CAPA AULA 8.png',
+    title: 'Diagnóstico',
+    description: 'Aprenda a navegar pelo diagnóstico integrado e entender os dados gerados pela IA.',
+    duration: '',
+    category: 'analise',
+    icon: <MessageCircle size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=1ace1754-f060-42ca-a47b-86112b28df65',
+  },
+  {
+    id: 'cadastro',
+    thumbnail: '/UX/CAPA AULA 9.png',
+    title: 'Cadastro',
+    description: 'Aprenda a cadastrar alimentos, refeições, treinos e prescrições para usar nos protocolos.',
+    duration: '',
+    category: 'gestao',
+    icon: <BookOpen size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=4989a010-2833-43ea-96ec-4f03c8dadae6',
+  },
+  {
+    id: 'anexar-exames',
+    thumbnail: '/UX/CAPA AULA 10.png',
+    title: 'Como e quando anexar os exames',
+    description: 'Saiba como e em qual momento anexar exames do paciente para enriquecer a análise da consulta.',
+    duration: '',
+    category: 'consultas',
+    icon: <FileText size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=b06043a7-41cd-4df1-8324-5f7fbc31b88a',
+  },
+  {
+    id: 'evolucao-paciente',
+    thumbnail: '/UX/CAPA AULA 11.png',
+    title: 'Como acompanhar a evolução do paciente',
+    description: 'Acompanhe a evolução dos seus pacientes com métricas, gráficos e histórico de consultas.',
+    duration: '',
+    category: 'gestao',
+    icon: <Clock size={48} />,
+    videoUrl: 'https://player-vz-b0562e45-7aa.tv.pandavideo.com.br/embed/?v=1d0267af-983f-4425-866f-6550d2942eb5',
   },
 ];
 
 export default function TreinamentoPage() {
-  const [activeCategory, setActiveCategory] = useState('todos');
-  const [selectedVideo, setSelectedVideo] = useState<VideoLesson | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState('todos');
+  const [selectedVideo, setSelectedVideo] = useState<Lesson | null>(null);
 
   const filteredLessons =
-    activeCategory === 'todos'
-      ? videoLessons
-      : videoLessons.filter((v) => v.category === activeCategory);
+    selectedCategory === 'todos'
+      ? lessons
+      : lessons.filter((l) => l.category === selectedCategory);
 
-  // Group by category for "todos" view
-  const groupedByCategory = activeCategory === 'todos'
-    ? categories.filter(c => c.key !== 'todos').map(cat => ({
-        ...cat,
-        lessons: filteredLessons.filter(l => l.category === cat.key),
-      })).filter(g => g.lessons.length > 0)
-    : [{ key: activeCategory, label: categories.find(c => c.key === activeCategory)?.label || '', lessons: filteredLessons }].filter(g => g.lessons.length > 0);
+  const uniqueCategories = new Set(lessons.map((l) => l.category));
 
   return (
     <div className="treinamento-container">
       {/* Header */}
       <div className="treinamento-header">
-        <h1>Treinamento</h1>
-        <p>Video aulas para aprender a utilizar todas as funcionalidades da plataforma</p>
+        <h1 className="treinamento-title">Treinamento</h1>
+        <p className="treinamento-subtitle">
+          Videoaulas completas para você dominar todas as funcionalidades da plataforma.
+        </p>
       </div>
 
-      {/* Stats Bar */}
+      {/* Stats */}
       <div className="treinamento-stats">
         <div className="treinamento-stat">
-          <span className="treinamento-stat-value">{videoLessons.length}</span>
-          <span className="treinamento-stat-label">Aulas</span>
+          <span className="treinamento-stat-value">{lessons.length}</span>
+          <span className="treinamento-stat-label">Aulas disponíveis</span>
         </div>
-        <div className="treinamento-stat-divider" />
         <div className="treinamento-stat">
-          <span className="treinamento-stat-value">{categories.length - 1}</span>
+          <span className="treinamento-stat-value">{uniqueCategories.size}</span>
           <span className="treinamento-stat-label">Categorias</span>
         </div>
       </div>
 
       {/* Category Filters */}
-      <div className="treinamento-categories">
+      <div className="treinamento-filters">
         {categories.map((cat) => (
           <button
             key={cat.key}
-            className={`treinamento-category-btn ${activeCategory === cat.key ? 'active' : ''}`}
-            onClick={() => setActiveCategory(cat.key)}
+            className={`treinamento-filter-btn ${selectedCategory === cat.key ? 'active' : ''}`}
+            onClick={() => setSelectedCategory(cat.key)}
           >
             {cat.label}
           </button>
         ))}
       </div>
 
-      {/* Grouped Sections — all cards use horizontal layout */}
-      {groupedByCategory.map((group) => (
-        <div key={group.key} className="treinamento-section">
-          <h2 className="treinamento-section-title">{group.label}</h2>
-          <div className="treinamento-list">
-            {group.lessons.map((lesson) => (
-              <div
-                key={lesson.id}
-                className="video-card-featured"
-                onClick={() => setSelectedVideo(lesson)}
-              >
-                <div className="video-card-featured-thumb">
-                  <div className="video-card-featured-thumb-inner">
-                    {lesson.icon}
-                    <PlayCircle size={48} strokeWidth={1.5} />
-                  </div>
-                  <div className="video-card-duration">{lesson.duration}</div>
-                </div>
-                <div className="video-card-featured-body">
-                  <span className="video-card-tag">
-                    {categories.find((c) => c.key === lesson.category)?.label}
-                  </span>
-                  <h2>{lesson.title}</h2>
-                  <p>{lesson.description}</p>
-                  <button className="video-card-featured-btn">
-                    <PlayCircle size={18} />
-                    Assistir Aula
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
+      {/* Cards */}
+      <div className="treinamento-cards">
+        {filteredLessons.map((lesson) => {
+          const categoryLabel =
+            categories.find((c) => c.key === lesson.category)?.label ?? lesson.category;
 
-      {/* Video Player Modal */}
+          return (
+            <div
+              key={lesson.id}
+              className="treinamento-card"
+              onClick={() => setSelectedVideo(lesson)}
+            >
+              {/* Thumbnail */}
+              <div className="treinamento-thumb" style={lesson.thumbnail ? { background: 'none', padding: 0 } : {}}>
+                {lesson.thumbnail ? (
+                  <img src={lesson.thumbnail} alt={lesson.title} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+                ) : (
+                  <span className="treinamento-thumb-icon">{lesson.icon}</span>
+                )}
+                <PlayCircle size={56} className="treinamento-play-icon" />
+                {lesson.duration && <span className="treinamento-duration">{lesson.duration}</span>}
+              </div>
+
+              {/* Body */}
+              <div className="treinamento-body">
+                <span className="treinamento-tag">{categoryLabel}</span>
+                <h3 className="treinamento-card-title">{lesson.title}</h3>
+                <p className="treinamento-card-desc">{lesson.description}</p>
+                <button
+                  className="treinamento-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedVideo(lesson);
+                  }}
+                >
+                  Assistir Aula
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Video Modal */}
       {selectedVideo && (
-        <div
-          className="treinamento-modal-overlay"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setSelectedVideo(null);
-          }}
-        >
-          <div className="treinamento-modal">
+        <div className="treinamento-modal-overlay" onClick={() => setSelectedVideo(null)}>
+          <div className="treinamento-modal" onClick={(e) => e.stopPropagation()}>
+            {/* Modal Header */}
             <div className="treinamento-modal-header">
-              <div className="treinamento-modal-title-group">
-                <div className="treinamento-modal-icon">
-                  <PlayCircle size={20} color="#fff" />
-                </div>
+              <div className="treinamento-modal-info">
+                <span className="treinamento-modal-icon">{selectedVideo.icon}</span>
                 <div>
-                  <h2>{selectedVideo.title}</h2>
-                  <p>{selectedVideo.description}</p>
+                  <h2 className="treinamento-modal-title">{selectedVideo.title}</h2>
+                  <p className="treinamento-modal-desc">{selectedVideo.description}</p>
                 </div>
               </div>
               <button
                 className="treinamento-modal-close"
                 onClick={() => setSelectedVideo(null)}
+                aria-label="Fechar"
               >
-                ✕
+                <X size={24} />
               </button>
             </div>
 
+            {/* Video Area */}
             <div className="treinamento-modal-video">
               {selectedVideo.videoUrl ? (
                 <iframe
-                  style={{
-                    position: 'absolute',
-                    inset: 0,
-                    width: '100%',
-                    height: '100%',
-                    border: 'none',
-                  }}
                   src={selectedVideo.videoUrl}
+                  title={selectedVideo.title}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                 />
               ) : (
-                <div className="treinamento-modal-video-placeholder">
-                  <PlayCircle size={64} strokeWidth={1.5} />
-                  <p>Video em breve</p>
+                <div className="treinamento-modal-placeholder">
+                  <div className="treinamento-placeholder-content">
+                    <Video size={48} />
+                    <span>Vídeo em breve</span>
+                  </div>
                 </div>
               )}
             </div>

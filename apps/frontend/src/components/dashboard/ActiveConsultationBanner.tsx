@@ -3,7 +3,7 @@
 import { useNotifications } from '@/components/shared/NotificationSystem';
 import { useState, useEffect, useRef } from 'react';
 import { gatewayClient } from '@/lib/gatewayClient';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { AlertCircle, Video, X, CheckCircle } from 'lucide-react';
 import { ConfirmModal } from '@/components/modals/ConfirmModal';
 import { supabase } from '@/lib/supabase';
@@ -24,6 +24,7 @@ interface ActiveConsultation {
 
 export function ActiveConsultationBanner() {
   const { showError } = useNotifications();
+  const pathname = usePathname();
   const [activeConsultation, setActiveConsultation] = useState<ActiveConsultation | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFinishing, setIsFinishing] = useState(false);
@@ -55,25 +56,20 @@ export function ActiveConsultationBanner() {
     };
   }, []);
 
-  // Polling adicional quando há consulta ativa para atualizar status mais rapidamente
+  // Polling mais rápido enquanto há consulta ativa em RECORDING
   useEffect(() => {
     if (!activeConsultation) return;
 
-    const status = activeConsultation.status;
-    
-    // Para status que mudam frequentemente, fazer polling mais rápido
-    if (['PROCESSING', 'RECORDING'].includes(status)) {
-      fastIntervalRef.current = setInterval(() => {
-        if (pollingActiveRef.current) {
+    fastIntervalRef.current = setInterval(() => {
+      if (pollingActiveRef.current) {
         checkActiveConsultation();
-        }
-      }, 5000); // ✅ Aumentado para 5 segundos (era 3)
+      }
+    }, 5000);
 
-      return () => {
-        if (fastIntervalRef.current) clearInterval(fastIntervalRef.current);
-      };
-    }
-  }, [activeConsultation?.status]);
+    return () => {
+      if (fastIntervalRef.current) clearInterval(fastIntervalRef.current);
+    };
+  }, [activeConsultation?.id]);
 
   const checkActiveConsultation = async () => {
     // ✅ Verificar se polling ainda está ativo
@@ -117,16 +113,14 @@ export function ActiveConsultationBanner() {
         return;
       }
       
-      // Buscar consultas não finalizadas do médico logado
+      // Buscar consultas ativas (RECORDING = consulta em andamento na sala)
       const { data: consultations, error: queryError } = await supabase
         .from('consultations')
         .select('*')
         .eq('doctor_id', medico.id)
-        .or('consulta_finalizada.is.null,consulta_finalizada.eq.false')
-        .not('status', 'in', '("AGENDAMENTO","CREATED")')
-        .neq('andamento', 'CANCELADO')
+        .eq('status', 'RECORDING')
         .order('created_at', { ascending: false })
-        .limit(10);
+        .limit(1);
 
       if (queryError) {
         // ✅ Se já existe consulta ativa, não remover em caso de erro temporário
@@ -142,19 +136,15 @@ export function ActiveConsultationBanner() {
       const active = consultations?.[0] || null;
 
       if (active) {
-        // ✅ Só atualizar se for uma consulta diferente (mudança de ID)
+        // Só atualizar state se for uma consulta diferente (evita re-render desnecessário)
         if (!activeConsultationRef.current || activeConsultationRef.current.id !== active.id) {
           activeConsultationRef.current = active;
           setActiveConsultation(active);
         }
-        // Se for a mesma consulta, não atualizar o estado (evita re-render desnecessário)
       } else {
-        // ✅ Só remover se realmente não houver consulta ativa
-        // Isso evita que o banner desapareça temporariamente durante o polling
-        if (!activeConsultationRef.current) {
-          activeConsultationRef.current = null;
-          setActiveConsultation(null);
-        }
+        // Consulta não está mais em RECORDING — remover banner
+        activeConsultationRef.current = null;
+        setActiveConsultation(null);
       }
     } catch (error) {
       console.error('Erro ao verificar consulta em andamento:', error);
@@ -172,44 +162,37 @@ export function ActiveConsultationBanner() {
     if (!activeConsultation) return;
 
     try {
-      // Buscar detalhes da consulta para obter roomId
       const response = await gatewayClient.get(`/consultations/${activeConsultation.id}`);
-      
+
       if (!response.success) {
-        // Se não conseguir buscar, navegar para página de consultas
         router.push(`/consultas?consulta_id=${activeConsultation.id}`);
         return;
       }
 
-      const data = response;
-      const consultation = data.consultation;
-      
-      // Se tiver roomId, navegar diretamente para a sala
-      if (consultation.roomId) {
-        const patientId = consultation.patient_id || activeConsultation.patient_id || activeConsultation.patients?.id;
-        const patientName = consultation.patients?.name || activeConsultation.patients?.name || activeConsultation.patient_name;
-        
-        // Determinar tipo de consulta e navegar para a sala correta
-        if (consultation.consultation_type === 'PRESENCIAL') {
-          // Para presencial, precisamos de mais informações - redirecionar para consultas
-          router.push(`/consultas?consulta_id=${activeConsultation.id}`);
-        } else {
-          // Para telemedicina, navegar para a sala de vídeo
-          const params = new URLSearchParams({
-            roomId: consultation.roomId,
-            role: 'host',
-            ...(patientId && { patientId }),
-            ...(patientName && { patientName })
-          });
-          router.push(`/consulta/online/doctor?${params.toString()}`);
-        }
+      const consultation = response.consultation;
+      const patientId = consultation.patient_id || activeConsultation.patient_id || activeConsultation.patients?.id;
+
+      if (consultation.consultation_type === 'PRESENCIAL') {
+        // Presencial: redirecionar para página presencial com consultationId
+        const params = new URLSearchParams({
+          consultationId: activeConsultation.id,
+          autoStart: 'true',
+          micMode: 'single',
+        });
+        router.push(`/consulta/presencial?${params.toString()}`);
+      } else if (consultation.roomId) {
+        // Online: redirecionar para sala de vídeo
+        const params = new URLSearchParams({
+          roomId: consultation.roomId,
+          role: 'host',
+          ...(patientId && { patientId }),
+        });
+        router.push(`/consulta/online/doctor?${params.toString()}`);
       } else {
-        // Se não tiver roomId, navegar para página de consultas
         router.push(`/consultas?consulta_id=${activeConsultation.id}`);
       }
     } catch (error) {
       console.error('Erro ao buscar detalhes da consulta:', error);
-      // Em caso de erro, navegar para página de consultas
       router.push(`/consultas?consulta_id=${activeConsultation.id}`);
     }
   };
@@ -225,37 +208,32 @@ export function ActiveConsultationBanner() {
     try {
       setIsFinishing(true);
 
-      // Tentar finalizar remotamente (mesmo fluxo de concluir na sala: salva transcrições e dispara webhook)
-      const finalizeResponse = await gatewayClient.post(
-        `/consultations/${activeConsultation.id}/finalize-remote`
-      );
-
-      if (finalizeResponse.success) {
-        // Remover o banner
-        activeConsultationRef.current = null;
-        setActiveConsultation(null);
-        // Recarregar a página para atualizar o dashboard
-        window.location.reload();
-        return;
-      }
-
-      // Se sala não encontrada (ex.: já finalizada), marcar como finalizada
-      const statusCode = (finalizeResponse as any).status;
-      if (statusCode === 400 || statusCode === 404) {
-        const response = await gatewayClient.patch(`/consultations/${activeConsultation.id}`, {
-          consulta_finalizada: true,
-          consulta_fim: new Date().toISOString(),
-        });
-        if (!response.success) {
-          throw new Error(response.error || 'Erro na requisição');
+      // Tentar finalizar remotamente (via realtime-service)
+      let finalized = false;
+      try {
+        const finalizeResponse = await gatewayClient.post(
+          `/consultations/${activeConsultation.id}/finalize-remote`
+        );
+        if (finalizeResponse.success) {
+          finalized = true;
         }
-        activeConsultationRef.current = null;
-        setActiveConsultation(null);
-        window.location.reload();
-        return;
+      } catch (e) {
+        console.warn('Finalize-remote falhou, usando fallback direto:', e);
       }
 
-      throw new Error((finalizeResponse as any).error || 'Erro ao finalizar consulta');
+      // Fallback: finalizar via gateway (atualiza status + envia webhook)
+      if (!finalized) {
+        const response = await gatewayClient.post(
+          `/consultations/${activeConsultation.id}/finalize-direct`
+        );
+        if (!response.success) {
+          throw new Error(response.error || 'Erro ao finalizar consulta');
+        }
+      }
+
+      activeConsultationRef.current = null;
+      setActiveConsultation(null);
+      window.location.reload();
     } catch (error) {
       console.error('Erro ao finalizar consulta:', error);
       showError('Erro ao finalizar consulta. Tente novamente.', 'Erro');
@@ -268,27 +246,27 @@ export function ActiveConsultationBanner() {
     setActiveConsultation(null);
   };
 
+  // Só exibir o banner em páginas internas do app (não em landing, auth, termos, etc.)
+  const internalPrefixes = [
+    '/consultas', '/consulta/', '/consultas-admin', '/dashboard',
+    '/pacientes', '/agenda', '/documentos', '/configuracoes',
+    '/treinamento', '/anamnese-inicial', '/anamnese-personalizada',
+    '/clinica', '/conexao', '/administracao', '/admin', '/cadastro',
+  ];
+  const isInternalPage = pathname ? internalPrefixes.some(prefix => pathname.startsWith(prefix)) : false;
+
+  // Não exibir na própria página da consulta (online ou presencial)
+  if (!isInternalPage || pathname?.startsWith('/consulta/')) {
+    return null;
+  }
+
   if (loading || !activeConsultation) {
     return null;
   }
 
   const getStatusText = (status: string) => {
-    switch (status) {
-      case 'RECORDING':
-        return 'Gravando';
-      case 'PROCESSING':
-        return 'Processando';
-      case 'VALID_ANAMNESE':
-        return 'Validação Análise';
-      case 'VALID_DIAGNOSTICO':
-        return 'Validação Diagnóstico';
-      case 'VALID_SOLUCAO':
-        return 'Validação Solução';
-      case 'VALIDATION':
-        return 'Em Validação';
-      default:
-        return 'Em Andamento';
-    }
+    if (status === 'RECORDING') return 'Gravando';
+    return 'Em Andamento';
   };
 
   const patientName = activeConsultation.patients?.name || activeConsultation.patient_name;
